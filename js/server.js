@@ -1,7 +1,7 @@
 // Among Words – Spiellogik. Läuft nur im Browser des Hosts, der Host entscheidet alles.
 const SV={players:{},ph:'lobby',bodies:[],sab:null,sabCd:0,mt:null,ej:null,end:null,loop:null,phaseUntil:0,
-set:{imp:1,kcd:25,disc:45,vote:30,tasks:4,lvl:1,vis:2,spd:2,bells:1,confirm:1,killq:1,sab:1,anon:0}};
-const R={kill:95,rep:120,use:85,bell:110,fix:120};
+set:{imp:1,kcd:25,disc:45,vote:30,tasks:4,lvl:1,vis:2,spd:2,bells:1,confirm:1,killq:0,sab:1,anon:0}};
+const R={kill:135,rep:150,use:100,bell:120,fix:130};
 const now=()=>Date.now();
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const plist=()=>Object.values(SV.players);
@@ -33,10 +33,11 @@ case'set':if(id==='H'&&SV.ph==='lobby'&&m.k in SV.set)SV.set[m.k]=+m.v;break;
 case'start':if(id==='H')svStart();break;
 case'lobby':if(id==='H')svLobby();break;
 case'stat':if(p){p.right=+m.r||0;p.wrong=+m.w||0}break;
-case'kill':{const v=SV.players[m.v];if(!p||!v||SV.ph!=='play'||p.role!=='imp'||!p.alive||!v.alive||v.role!=='crew'||t<p.kcd)return;
- if(dist(p,v)>R.kill*1.9){NET.send(id,{t:'ev',k:'toast',x:'Zu weit weg!'});p.kcd=t+5000;sendMe(id);return}
+case'kill':{const v=SV.players[m.v];if(!p||!v||SV.ph!=='play'||p.role!=='imp'||!p.alive||!v.alive||v.role!=='crew')return;
+ if(t<p.kcd){NET.send(id,{t:'ev',k:'toast',x:'Noch '+Math.ceil((p.kcd-t)/1000)+' s Abklingzeit.'});sendMe(id);return}
+ if(dist(p,v)>R.kill*2.2){NET.send(id,{t:'ev',k:'toast',x:'Zu weit weg – geh näher hin!'});return}
  v.alive=false;SV.bodies.push({id:v.id,x:v.x,y:v.y,c:v.c});p.kcd=t+SV.set.kcd*1000;
- NET.send(v.id,{t:'ev',k:'killed'});NET.send(id,{t:'ev',k:'kill'});sendMe(id);sendMe(v.id);svCheck();break}
+ p.x=v.x;p.y=v.y;NET.send(v.id,{t:'ev',k:'killed'});NET.send(id,{t:'ev',k:'kill',x:v.x,y:v.y});sendMe(id);sendMe(v.id);svCheck();break}
 case'killfail':if(p&&p.role==='imp'){p.kcd=t+Math.round(SV.set.kcd*600);sendMe(id)}break;
 case'report':{const b=SV.bodies.find(x=>x.id===m.b);if(!p||!b||!p.alive||SV.ph!=='play'||dist(p,b)>R.rep*1.6)return;svMeeting(p,b);break}
 case'bell':if(!p||!p.alive||SV.ph!=='play'||p.bells<=0||dist(p,MAP.bell)>R.bell*1.6)return;

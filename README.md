@@ -21,8 +21,14 @@ Among Words ist ein 2D-Multiplayer-Partyspiel zum Stilmittel-Lernen. Gespielt wi
 - **Geister:** Ausgeschaltete Spieler gehen durch Wände und erledigen weiter Aufgaben.
 - **Sieg:** Die Crew gewinnt, wenn alle Aufgaben erledigt oder alle Impostors draußen sind. Die Impostors gewinnen, wenn sie gleich viele sind wie die Crew oder der Feueralarm abläuft.
 
-### Aufgaben (8 Typen)
-Stilmittel erkennen · Definition zuordnen · Wirkung erkennen · Gruppe finden · Richtig oder falsch · Stilmittel-Sprint (gegen die Zeit) · Paare verbinden · Klimax bauen
+### Aufgaben (8 Mini-Spiele)
+- **Kabel verbinden:** Zieh Kabel vom Stilmittel zum passenden Beispiel.
+- **Sortiermaschine:** Beispiele fahren aufs Band, du wischst sie in die richtige Kiste (z. B. Metapher oder Vergleich).
+- **Wörterregen:** Beispiele fallen herunter, du tippst nur die richtigen an.
+- **Klimax-Treppe:** Stell die Wörter von schwach nach stark auf die Stufen.
+- **Alliterations-Automat:** Bau aus Wortkacheln eine Alliteration.
+- **Lückensatz:** Ergänze das Wort, das den Satz zum Stilmittel macht.
+- **Stilmittel erkennen** und **Definition zuordnen**
 
 ### Sabotagen
 - **Stromausfall:** Die Crew sieht kaum noch etwas. Reparieren am Sicherungskasten (Hausmeister).
@@ -51,7 +57,9 @@ js/data.js        Stilmittel, Aufgaben-Daten, Schul-Map
 js/audio.js       Sound-Engine
 js/net.js         Netzwerk (MQTT, optional PeerJS, lokaler Testmodus)
 js/server.js      Spiellogik (läuft beim Host)
-js/game.js        Client: Menü, Lobby, Zeichnen, Steuerung, Aufgaben, Meetings
+js/art.js         Grafik der Schule + Kollision
+js/game.js        Client: Menü, Lobby, Kamera, Steuerung, HUD, Meetings
+js/tasks.js       Die 8 Aufgaben-Minispiele
 ```
 
 ### Online stellen (GitHub Pages)
