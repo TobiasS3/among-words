@@ -9,7 +9,7 @@ const impsAlive=()=>plist().filter(p=>p.role==='imp'&&p.alive).length;
 const crewAlive=()=>plist().filter(p=>p.role==='crew'&&p.alive).length;
 
 function svInit(){NET.onJoin=id=>{};NET.onLeave=svLeave;NET.onMsg=svMsg;NET.onHostLocal=m=>svMsg('H',m);
- clearInterval(SV.loop);SV.loop=setInterval(svTick,66)}
+ clearInterval(SV.loop);SV.loop=setInterval(svTick,NET.rate())}
 
 function freeColor(want){const used=plist().map(p=>p.c);if(want!=null&&!used.includes(want))return want;for(let i=0;i<COLORS.length;i++)if(!used.includes(i))return i;return 0}
 function cleanName(n,id){n=String(n||'').replace(/[<>]/g,'').trim().slice(0,14)||'Spieler';let base=n,k=2;while(plist().some(p=>p.id!==id&&p.n===n))n=base.slice(0,12)+' '+k++;return n}

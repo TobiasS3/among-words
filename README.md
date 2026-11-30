@@ -1,1 +1,64 @@
-# among-words
+# Among Words
+
+**Ein Impostor versteckt sich zwischen den Wörtern.**
+Among Words ist ein 2D-Multiplayer-Partyspiel zum Stilmittel-Lernen. Gespielt wird in einem Schulgebäude, die Crew tritt gegen den Impostor an. Es läuft im Browser auf Handy, Tablet und PC, ohne App und ohne Anmeldung.
+
+## Spielen
+
+1. Seite öffnen: `https://tobiass3.github.io/among-words/`
+2. Einer tippt auf **Neue Lobby erstellen** und wird damit Host. Es erscheint ein 4-stelliger Code.
+3. Alle anderen geben den Code ein oder öffnen den Link, den der Host kopiert.
+4. Der Host stellt die Regeln ein und startet das Spiel.
+
+> Der Host-Tab muss während des ganzen Spiels offen bleiben, denn im Browser des Hosts läuft die Spiellogik. Wird der Tab geschlossen, endet das Spiel für alle.
+
+## Regeln
+
+- **Crew:** In jedem Raum der Schule erledigt ihr Stilmittel-Aufgaben. Wenn alle Aufgaben erledigt sind, gewinnt die Crew.
+- **Impostor:** Er schaltet heimlich Crew-Mitglieder aus und sabotiert die Schule. Wenn das Impostor-Quiz eingeschaltet ist, muss er vorher eine Stilmittel-Frage richtig beantworten.
+- **Melden & Glocke:** Wer eine ausgeschaltete Figur findet, meldet sie. Mit der Schulglocke in der Aula ruft man ein Notfall-Meeting ein.
+- **Meeting:** Erst wird diskutiert, dann abgestimmt. Wer die meisten Stimmen hat, fliegt raus.
+- **Geister:** Ausgeschaltete Spieler gehen durch Wände und erledigen weiter Aufgaben.
+- **Sieg:** Die Crew gewinnt, wenn alle Aufgaben erledigt oder alle Impostors draußen sind. Die Impostors gewinnen, wenn sie gleich viele sind wie die Crew oder der Feueralarm abläuft.
+
+### Aufgaben (8 Typen)
+Stilmittel erkennen · Definition zuordnen · Wirkung erkennen · Gruppe finden · Richtig oder falsch · Stilmittel-Sprint (gegen die Zeit) · Paare verbinden · Klimax bauen
+
+### Sabotagen
+- **Stromausfall:** Die Crew sieht kaum noch etwas. Reparieren am Sicherungskasten (Hausmeister).
+- **WLAN weg:** Aufgabenliste und Fortschritt verschwinden. Reparieren am Router (Serverraum).
+- **Feueralarm:** Ohne Reparatur nach 45 Sekunden gewinnen die Impostors. Reparieren an der Brandmeldezentrale (Direktion).
+
+### Einstellungen (Host)
+Impostors · Ausschalt-Abklingzeit · Diskussions- und Abstimmungszeit · Aufgaben pro Spieler · Schwierigkeit (Leicht/Mittel/Schwer) · Sicht · Lauftempo · Notfall-Glocken · Impostor-Quiz · Sabotage · Rolle beim Rauswurf zeigen · Anonyme Abstimmung
+
+### Steuerung
+Am Handy oder Tablet bewegt man sich mit dem Joystick links (irgendwo hintippen und ziehen) und benutzt die Knöpfe rechts.
+Tastatur: WASD oder Pfeiltasten · E benutzen · R melden · Q ausschalten · F sabotieren · M Schulplan
+
+## Technik
+
+- Reines HTML, CSS und JavaScript, ohne Framework und ohne Build-Schritt.
+- Multiplayer läuft über öffentliche **MQTT-Server** (WebSocket): Alle Nachrichten gehen über den Server, deshalb klappt es auch zwischen verschiedenen Netzen (WLAN, Handynetz). Der Browser des Hosts ist der Spielleiter, der Lobby-Code ist sein Kanal.
+- Mit `?p2p` am Ende der Adresse gibt es alternativ direkte Verbindungen über [PeerJS](https://peerjs.com) (WebRTC). Die können aber in manchen Netzen scheitern.
+- Alle Sounds werden live mit der Web Audio API erzeugt, alle Grafiken per Canvas und SVG gezeichnet. Bild- oder Sounddateien gibt es keine.
+- **Testmodus:** Mit `?local` am Ende der Adresse spielen mehrere Tabs im selben Browser ohne Internet zusammen (über BroadcastChannel).
+
+```
+index.html        Gerüst + HUD
+css/style.css     Aussehen
+js/data.js        Stilmittel, Aufgaben-Daten, Schul-Map
+js/audio.js       Sound-Engine
+js/net.js         Netzwerk (MQTT, optional PeerJS, lokaler Testmodus)
+js/server.js      Spiellogik (läuft beim Host)
+js/game.js        Client: Menü, Lobby, Zeichnen, Steuerung, Aufgaben, Meetings
+```
+
+### Online stellen (GitHub Pages)
+Repo → **Settings → Pages**, bei *Source* „Deploy from a branch“ wählen, Branch `main` und Ordner `/ (root)` auswählen, dann speichern. Nach ein bis zwei Minuten ist das Spiel unter `https://tobiass3.github.io/among-words/` erreichbar.
+
+### Wenn die Verbindung nicht klappt
+Alle Geräte brauchen Internet. Blockiert ein Schulnetz die Spielserver (Ports 8084/8884/8081), hilft ein Handy-Hotspot. Das Spiel probiert automatisch drei verschiedene Server durch.
+
+---
+Eigene Figuren, eigene Map, eigener Code. Die Spielidee ist von Social-Deduction-Spielen inspiriert.

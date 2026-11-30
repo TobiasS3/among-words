@@ -94,7 +94,7 @@ const SETS=[['imp','Impostors',[[1,'1'],[2,'2'],[3,'3']]],['kcd','Ausschalt-Abkl
 ['sab','Sabotage',[[1,'an'],[0,'aus']]],['confirm','Rolle beim Rauswurf zeigen',[[1,'an'],[0,'aus']]],['anon','Anonyme Abstimmung',[[0,'aus'],[1,'an']]]];
 function showLobby(){setScreen('lobby');const s=SN,host=amHost(),n=s.pl.length,need=Math.max(3,s.set.imp*2+1),mine=meP();
 const sig=JSON.stringify([s.pl.map(p=>[p[0],p[1],p[2]]),s.set,host]);if(sig===lobbySig&&scr.querySelector('#lobbyw'))return;lobbySig=sig;
-const link=location.origin+location.pathname+'?code='+code+(NET.mode==='local'?'&local':'');
+const link=location.origin+location.pathname+'?code='+code+(NET.mode==='local'?'&local':NET.mode==='peer'?'&p2p':'');
 const used=s.pl.map(p=>p[2]);
 scr.innerHTML=`<div class="wrap" id="lobbyw">
 <p class="mut" style="text-align:center;margin:8px 0 0">Lobby-Code</p><div class="code">${esc(code)}</div>
@@ -109,11 +109,11 @@ on('cp',()=>{try{navigator.clipboard.writeText(link).then(()=>toast('Link kopier
 on('lv',leave);
 scr.querySelectorAll('.colors button').forEach(b=>b.onclick=()=>{A.init();sfx.click();menuColor=+b.dataset.c;store.set('color',menuColor);NET.up({t:'color',c:menuColor})});
 if(host){scr.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{A.init();sfx.click();NET.up({t:'set',k:g.dataset.k,v:+b.dataset.v})}));on('go',()=>NET.up({t:'start'}))}}
-function leave(){NET.close();location.href=location.pathname+(NET.mode==='local'?'?local':'')}
+function leave(){NET.close();location.href=location.pathname+(NET.mode==='local'?'?local':NET.mode==='peer'?'?p2p':'')}
 
 /* ---------- Nachrichten ---------- */
 function onMsg(m){if(!m)return;switch(m.t){
-case'welcome':ME.id=m.id;break;
+case'welcome':ME.id=m.id;NET.gotWelcome=true;break;
 case'deny':NET.close();PH='x';showMenu(m.why);break;
 case'me':ME.role=m.role;ME.team=m.team;ME.tasks=m.tasks;ME.done=m.done;ME.kcdUntil=Date.now()+m.kcd;ME.scdUntil=Date.now()+m.scd;ME.bells=m.bells;hudTasks();break;
 case'tp':my.x=m.x;my.y=m.y;break;
@@ -256,7 +256,7 @@ function update(dt){if(!SN||SN.ph!=='play')return;let ix=input.x,iy=input.y;
  if(Math.abs(ix)>.1)my.d=ix<0?-1:1;my.m=l>.15?1:0;
  if(my.m&&!ghost){stepT-=dt;if(stepT<=0){sfx.step();stepT=.32}}
  const now=performance.now(),k=Math.round(my.x)+','+Math.round(my.y)+','+my.d+','+my.m;
- if(now-lastSend>66&&(k!==lastSent||now-lastSend>600)){NET.up({t:'pos',x:my.x,y:my.y,d:my.d,m:my.m});lastSend=now;lastSent=k}
+ if(now-lastSend>NET.rate()&&(k!==lastSent||now-lastSend>600)){NET.up({t:'pos',x:my.x,y:my.y,d:my.d,m:my.m});lastSend=now;lastSent=k}
  for(const id in others){if(id===ME.id)continue;const o=others[id];const f=Math.min(1,dt*12);o.x+=(o.tx-o.x)*f;o.y+=(o.ty-o.y)*f}}
 
 let lt=performance.now(),hudT=0;

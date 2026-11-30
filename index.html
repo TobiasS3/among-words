@@ -1,3 +1,52 @@
 <!DOCTYPE html>
-<meta http-equiv="refresh" content="0; url=among-words/">
-<a href="among-words/">Zum Spiel</a>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Among Words – Multiplayer-Partyspiel zum Stilmittel-Lernen. Lobby per Code, Schul-Map, Crew gegen Impostor.">
+<title>Among Words</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M18 18H82A12 12 0 0 1 94 30V66A12 12 0 0 1 82 78H44L26 91L30 78H18A12 12 0 0 1 6 66V30A12 12 0 0 1 18 18Z' fill='%23ff4b3e'/%3E%3Cellipse cx='38' cy='45' rx='8' ry='10' fill='%23fff'/%3E%3Cellipse cx='62' cy='45' rx='8' ry='10' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<!-- Spielfeld -->
+<div id="game" class="hide"><canvas id="cv"></canvas><div id="joy"></div></div>
+<div id="stick"><i></i></div>
+
+<div class="hud hide" id="hudTop">
+ <div id="taskBox"><b><span id="tlTitle">Deine Aufgaben</span><span id="prT">0 %</span></b><div id="taskBar"><i></i></div><ul id="taskList"></ul></div>
+ <div class="hbtns"><button class="ib" id="bMap" aria-label="Schulplan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button></div>
+</div>
+<div class="hud hide" id="sabBanner"></div>
+<div class="hud hide" id="roomTag"></div>
+<div class="hud hide" id="acts">
+ <button class="act sab" id="bSab"><span class="cd hide"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Sabotage</button>
+ <button class="act kill" id="bKill"><span class="cd hide"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Ausschalten</button>
+ <button class="act rep" id="bRep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21V4h11l-1 4 6 1-2 7H9"/></svg>Melden</button>
+ <button class="act use" id="bUse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a2 2 0 0 1 4 0v6m0-1a2 2 0 0 1 4 0v2m0-1a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l1 1"/></svg><span>Benutzen</span></button>
+</div>
+
+<!-- Menü & Lobby -->
+<div class="scr" id="scr"></div>
+
+<div style="position:fixed;z-index:9;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:6px" id="sndBox">
+ <button class="ib" id="mus" aria-label="Hintergrundmusik an/aus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+ <button class="ib" id="snd" aria-label="Soundeffekte an/aus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+</div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/net.js"></script>
+<script src="js/server.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

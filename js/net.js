@@ -73,4 +73,10 @@ join(code,cb){this.isHost=false;code=code.toUpperCase();this.code=code;this.last
  p.on('open',id=>{this.id=id;const c=p.connect(this.PREFIX+code,{reliable:true,serialization:'json'});this.toHostConn=c;
   c.on('open',()=>{opened=true;clearTimeout(to);cb.open()});c.on('data',d=>rx(d));c.on('close',()=>cb.close());c.on('error',()=>cb.close())});
  p.on('error',e=>{clearTimeout(to);cb.error(e.type==='peer-unavailable'?'Keine Lobby mit diesem Code gefunden.':'Verbindungsfehler: '+(e.type||e))})},
-raw(k,d){if(this.mode==='local'){this.bc&&this
+raw(k,d){if(this.mode==='local'){this.bc&&this.bc.postMessage({to:'H',from:this.id,k,d});return}if(this.mode==='mqtt')this.pub(this.t('h'),{f:this.id,k,d})},
+up(msg){if(this.isHost){this.onHostLocal&&this.onHostLocal(msg);return}
+ if(this.mode==='local'||this.mode==='mqtt'){this.raw('d',msg);return}
+ const c=this.toHostConn;if(c&&c.open){try{c.send(msg)}catch(e){}}},
+
+close(){try{if(!this.isHost)this.raw('close');if(this.bc)this.bc.close();if(this.mq)this.mq.end(true);if(this.peer)this.peer.destroy()}catch(e){}
+ clearInterval(this.watch);clearInterval(this.beat);this.peer=null;this.bc=null;this.mq=null;this.conns={};this.seen={};this.toHostConn=null;this.isHost=false;this.gotWelcome=false}};
