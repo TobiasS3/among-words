@@ -65,11 +65,12 @@ $('nm').oninput=e=>{myName=e.target.value;store.set('name',myName)};
 scr.querySelectorAll('.colors button').forEach(b=>b.onclick=()=>{A.init();sfx.click();menuColor=+b.dataset.c;store.set('color',menuColor);scr.querySelectorAll('.colors button').forEach(x=>x.classList.toggle('on',x===b))});
 $('cd').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')};
 const need=()=>{if(!myName.trim()){$('er').textContent='Gib zuerst deinen Namen ein.';$('nm').focus();return false}return true};
-on('mk',()=>{if(!need())return;$('er').textContent='Lobby wird erstellt …';svInit();NET.onLocal=onMsg;
- NET.host({ready:c=>{code=c;svMsg('H',{t:'hello',n:myName,c:menuColor});ME.id='H'},error:t=>$('er').textContent=t})});
+NET.onStatus=x=>{const e=$('er');if(e&&PH==='menu')e.textContent=x};
+on('mk',()=>{if(!need())return;$('er').textContent='Lobby wird erstellt …';$('mk').disabled=true;svInit();NET.onLocal=onMsg;
+ NET.host({ready:c=>{code=c;svMsg('H',{t:'hello',n:myName,c:menuColor});ME.id='H'},error:t=>{$('er').textContent=t;$('mk').disabled=false;NET.close()}})});
 on('jn',()=>{if(!need())return;const c=$('cd').value.trim().toUpperCase();if(c.length!==4){$('er').textContent='Der Code hat 4 Buchstaben.';return}
  $('er').textContent='Verbinde …';NET.onMsg=(f,m)=>onMsg(m);code=c;
- NET.join(c,{open:()=>NET.up({t:'hello',n:myName,c:menuColor}),close:()=>lost(),error:t=>{$('er').textContent=t;NET.close()}})});
+ $('jn').disabled=true;NET.join(c,{open:()=>NET.up({t:'hello',n:myName,c:menuColor}),close:()=>lost(),error:t=>{const e=$('er');if(e)e.textContent=t;const j=$('jn');if(j)j.disabled=false;NET.close()}})});
 on('how',showHow)}
 function lost(){if(PH==='menu')return;NET.close();PH='menu';closeAll();showMenu('Die Verbindung zum Host ist abgebrochen.')}
 
@@ -93,7 +94,7 @@ const SETS=[['imp','Impostors',[[1,'1'],[2,'2'],[3,'3']]],['kcd','Ausschalt-Abkl
 ['bells','Notfall-Glocke pro Spieler',[[0,'0'],[1,'1'],[2,'2']]],['killq','Impostor-Quiz vorm Ausschalten',[[1,'an'],[0,'aus']]],
 ['sab','Sabotage',[[1,'an'],[0,'aus']]],['confirm','Rolle beim Rauswurf zeigen',[[1,'an'],[0,'aus']]],['anon','Anonyme Abstimmung',[[0,'aus'],[1,'an']]]];
 function showLobby(){setScreen('lobby');const s=SN,host=amHost(),n=s.pl.length,need=Math.max(3,s.set.imp*2+1),mine=meP();
-const sig=JSON.stringify([s.pl.map(p=>[p[0],p[1],p[2]]),s.set,host]);if(sig===lobbySig&&scr.querySelector('#lobbyw'))return;lobbySig=sig;
+const sig=JSON.stringify([s.pl.map(p=>[p[0],p[1],p[2]]),s.set,host,code]);if(sig===lobbySig&&scr.querySelector('#lobbyw'))return;lobbySig=sig;
 const link=location.origin+location.pathname+'?code='+code+(NET.mode==='local'?'&local':NET.mode==='peer'?'&p2p':'');
 const used=s.pl.map(p=>p[2]);
 scr.innerHTML=`<div class="wrap" id="lobbyw">
@@ -123,7 +124,7 @@ case'ev':onEv(m);break}}
 function onSnap(s){const prev=SN?SN.ph:null;SN=s;
  const tn=performance.now();for(const p of s.pl){let o=others[p[0]];if(!o)o=others[p[0]]={x:p[3],y:p[4],d:p[5],m:p[6],buf:[]};const last=o.buf[o.buf.length-1];
   if(last&&Math.hypot(last.x-p[3],last.y-p[4])>350){o.buf=[];o.x=p[3];o.y=p[4]}o.buf.push({t:tn,x:p[3],y:p[4]});if(o.buf.length>12)o.buf.shift();o.d=p[5];o.m=p[6]}
- if(s.ph==='lobby'){if(PH!=='lobby'||prev!=='lobby')closeAll();showLobby();return}
+ if(s.ph==='lobby'){if(!ME.id||!code)return;if(PH!=='lobby'||prev!=='lobby')closeAll();showLobby();return}
  if(PH==='menu'||PH==='lobby'){if(s.ph==='play')startGame()}
  if(s.ph==='play'&&PH!=='play')setScreen('play');
  if(s.ph==='meeting'){if(Date.now()>=mtShowAt)meetingUI()}
