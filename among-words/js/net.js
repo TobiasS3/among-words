@@ -1,52 +1,76 @@
 // Among Words – Netzwerk
-// Online: PeerJS (WebRTC). Der Host-Browser ist der Server, der Lobby-Code ist seine Peer-ID.
-// Test: ?local im Link -> BroadcastChannel, dann spielen mehrere Tabs im selben Browser zusammen.
-const NET={mode:new URLSearchParams(location.search).has('local')?'local':'peer',PREFIX:'among-words-v1-',
-peer:null,conns:{},bc:null,id:null,isHost:false,onMsg:null,onJoin:null,onLeave:null,toHostConn:null,
+// Standard: MQTT über einen öffentlichen Server (WebSocket über Internet) – klappt auch zwischen verschiedenen Netzen.
+// ?p2p  -> direkte Verbindung über PeerJS/WebRTC (kann in manchen Netzen scheitern)
+// ?local -> Testmodus: mehrere Tabs im selben Browser (BroadcastChannel), ganz ohne Internet
+const QS=new URLSearchParams(location.search);
+const NET={mode:QS.has('local')?'local':QS.has('p2p')?'peer':'mqtt',
+PREFIX:'among-words-v1-',TOPIC:'among-words-tobiass3/v1/',
+BROKERS:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],
+peer:null,conns:{},bc:null,mq:null,id:null,isHost:false,onMsg:null,onJoin:null,onLeave:null,onLocal:null,onHostLocal:null,toHostConn:null,
+seen:{},watch:null,beat:null,lastRx:0,code:'',
 
 makeCode(){const L='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=L[Math.floor(Math.random()*L.length)];return c},
+rate(){return this.mode==='mqtt'?100:66},
+// (game.js/server.js nutzen rate(), falls vorhanden)
+t(x){return this.TOPIC+this.code+'/'+x},
 
-// Host: öffnet eine Lobby. cb.ready(code), cb.error(text)
-host(cb,tries){tries=tries||0;const code=this.makeCode();this.isHost=true;this.id='H';
-if(this.mode==='local'){this.bc=new BroadcastChannel('aw-'+code);this.bc.onmessage=e=>{const m=e.data;if(m.to!=='H')return;
- if(m.k==='open'){this.conns[m.from]=1;this.onJoin&&this.onJoin(m.from)}else if(m.k==='close'){delete this.conns[m.from];this.onLeave&&this.onLeave(m.from)}else this.onMsg&&this.onMsg(m.from,m.d)};
- setTimeout(()=>cb.ready(code),50);return}
-if(typeof Peer==='undefined'){cb.error('Die Multiplayer-Bibliothek konnte nicht geladen werden. Internet prüfen und neu laden.');return}
-const p=new Peer(this.PREFIX+code,{debug:0});this.peer=p;
-p.on('open',()=>cb.ready(code));
-p.on('error',e=>{if(e.type==='unavailable-id'&&tries<5){p.destroy();this.host(cb,tries+1)}else if(e.type!=='peer-unavailable')cb.error('Verbindungsfehler: '+(e.type||e))});
-p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
-p.on('connection',c=>{c.on('open',()=>{this.conns[c.peer]=c;this.onJoin&&this.onJoin(c.peer)});
- c.on('data',d=>this.onMsg&&this.onMsg(c.peer,d));
- const gone=()=>{if(this.conns[c.peer]){delete this.conns[c.peer];this.onLeave&&this.onLeave(c.peer)}};c.on('close',gone);c.on('error',gone)})},
+// MQTT-Verbindung: probiert die Server der Reihe nach
+mqConnect(will,ok,fail,i){i=i||0;if(typeof mqtt==='undefined'){if(this._ld){fail('Die Multiplayer-Bibliothek konnte nicht geladen werden. Internet prüfen und neu laden.');return}
+ this._ld=1;const s=document.createElement('script');s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';s.onload=()=>this.mqConnect(will,ok,fail,i);s.onerror=()=>fail('Die Multiplayer-Bibliothek konnte nicht geladen werden. Internet prüfen und neu laden.');document.head.append(s);return}
+ if(i>=this.BROKERS.length){fail('Kein Spielserver erreichbar. Internet prüfen – oder einen Handy-Hotspot probieren.');return}
+ let done=false;const c=mqtt.connect(this.BROKERS[i],{clientId:'aw_'+Math.random().toString(36).slice(2,12),keepalive:15,reconnectPeriod:2000,connectTimeout:6000,clean:true,will});
+ const to=setTimeout(()=>{if(!done){done=true;try{c.end(true)}catch(e){}this.mqConnect(will,ok,fail,i+1)}},7000);
+ c.on('connect',()=>{if(done)return;done=true;clearTimeout(to);this.mq=c;ok(c,i)});
+ c.on('error',()=>{})},
+pub(topic,msg){if(this.mq){try{this.mq.publish(topic,JSON.stringify(msg),{qos:0})}catch(e){}}},
 
-// Host -> einzelner Spieler
+// ---------- Host ----------
+host(cb,tries){tries=tries||0;const code=this.makeCode();this.code=code;this.isHost=true;this.id='H';
+ if(this.mode==='local'){this.bc=new BroadcastChannel('aw-'+code);this.bc.onmessage=e=>{const m=e.data;if(m.to!=='H')return;this.hostRx(m.from,m.k,m.d)};setTimeout(()=>cb.ready(code),50);this.startWatch();return}
+ if(this.mode==='mqtt'){this.mqConnect(undefined,c=>{c.subscribe(this.t('h'));c.on('message',(tp,pl)=>{let m;try{m=JSON.parse(pl.toString())}catch(e){return}if(m&&m.f)this.hostRx(m.f,m.k,m.d)});cb.ready(code);this.startWatch()},cb.error);return}
+ if(typeof Peer==='undefined'){cb.error('Die Multiplayer-Bibliothek konnte nicht geladen werden.');return}
+ const p=new Peer(this.PREFIX+code,{debug:0});this.peer=p;
+ p.on('open',()=>cb.ready(code));
+ p.on('error',e=>{if(e.type==='unavailable-id'&&tries<5){p.destroy();this.host(cb,tries+1)}else if(e.type!=='peer-unavailable')cb.error('Verbindungsfehler: '+(e.type||e))});
+ p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+ p.on('connection',c=>{c.on('open',()=>{this.conns[c.peer]=c;this.hostRx(c.peer,'open')});c.on('data',d=>this.hostRx(c.peer,'d',d));
+  const gone=()=>this.hostRx(c.peer,'close');c.on('close',gone);c.on('error',gone)})},
+// alles, was beim Host ankommt
+hostRx(from,k,d){this.seen[from]=Date.now();
+ if(k==='open'){if(!this.conns[from]){this.conns[from]=this.conns[from]||1;this.onJoin&&this.onJoin(from)}return}
+ if(k==='close'){if(this.conns[from]){delete this.conns[from];delete this.seen[from];this.onLeave&&this.onLeave(from)}return}
+ if(k==='beat')return;
+ if(!this.conns[from]){this.conns[from]=1}
+ this.onMsg&&this.onMsg(from,d)},
+// verschwundene Spieler erkennen (kein Lebenszeichen seit 15 s)
+startWatch(){clearInterval(this.watch);if(this.mode==='peer')return;this.watch=setInterval(()=>{const t=Date.now();for(const id in this.conns){if(t-(this.seen[id]||0)>15000)this.hostRx(id,'close')}},3000)},
 send(to,msg){if(to==='H'){this.onLocal&&this.onLocal(msg);return}
  if(this.mode==='local'){this.bc&&this.bc.postMessage({to,from:'H',d:msg});return}
+ if(this.mode==='mqtt'){this.pub(this.t('c/'+to),msg);return}
  const c=this.conns[to];if(c&&c.open){try{c.send(msg)}catch(e){}}},
-// Host -> alle (inkl. eigener Client)
 all(msg){this.onLocal&&this.onLocal(msg);
  if(this.mode==='local'){this.bc&&this.bc.postMessage({to:'*',from:'H',d:msg});return}
+ if(this.mode==='mqtt'){this.pub(this.t('all'),msg);return}
  for(const k in this.conns){const c=this.conns[k];if(c.open){try{c.send(msg)}catch(e){}}}},
 
-// Client: tritt einer Lobby bei. cb.open(), cb.close(), cb.error(text)
-join(code,cb){this.isHost=false;code=code.toUpperCase();
-if(this.mode==='local'){this.id='L'+Math.random().toString(36).slice(2,8);this.bc=new BroadcastChannel('aw-'+code);
- this.bc.onmessage=e=>{const m=e.data;if(m.to===this.id||m.to==='*')this.onMsg&&this.onMsg('H',m.d)};
- this.bc.postMessage({to:'H',from:this.id,k:'open'});addEventListener('pagehide',()=>this.bc.postMessage({to:'H',from:this.id,k:'close'}));
- setTimeout(()=>cb.open(),50);return}
-if(typeof Peer==='undefined'){cb.error('Die Multiplayer-Bibliothek konnte nicht geladen werden. Internet prüfen und neu laden.');return}
-const p=new Peer({debug:0});this.peer=p;let opened=false;
-const to=setTimeout(()=>{if(!opened)cb.error('Lobby nicht gefunden oder keine Verbindung. Code prüfen!')},12000);
-p.on('open',id=>{this.id=id;const c=p.connect(this.PREFIX+code,{reliable:true,serialization:'json'});this.toHostConn=c;
- c.on('open',()=>{opened=true;clearTimeout(to);cb.open()});c.on('data',d=>this.onMsg&&this.onMsg('H',d));
- c.on('close',()=>cb.close());c.on('error',()=>cb.close())});
-p.on('error',e=>{clearTimeout(to);cb.error(e.type==='peer-unavailable'?'Keine Lobby mit diesem Code gefunden.':'Verbindungsfehler: '+(e.type||e))})},
-
-// Client -> Host
-up(msg){if(this.isHost){this.onHostLocal&&this.onHostLocal(msg);return}
- if(this.mode==='local'){this.bc&&this.bc.postMessage({to:'H',from:this.id,d:msg});return}
- const c=this.toHostConn;if(c&&c.open){try{c.send(msg)}catch(e){}}},
-
-close(){try{if(this.mode==='local'&&this.bc){if(!this.isHost)this.bc.postMessage({to:'H',from:this.id,k:'close'});this.bc.close()}if(this.peer)this.peer.destroy()}catch(e){}
- this.peer=null;this.bc=null;this.conns={};this.toHostConn=null;this.isHost=false}};
+// ---------- Mitspieler ----------
+join(code,cb){this.isHost=false;code=code.toUpperCase();this.code=code;this.lastRx=Date.now();
+ const rx=m=>{this.lastRx=Date.now();if(m&&m.t==='welcome')this.gotWelcome=true;this.onMsg&&this.onMsg('H',m)};
+ const startBeat=()=>{clearInterval(this.beat);this.beat=setInterval(()=>{this.raw('beat');if(Date.now()-this.lastRx>15000){clearInterval(this.beat);cb.close()}},4000)};
+ if(this.mode==='local'){this.id='L'+Math.random().toString(36).slice(2,8);this.bc=new BroadcastChannel('aw-'+code);
+  this.bc.onmessage=e=>{const m=e.data;if(m.to===this.id||m.to==='*')rx(m.d)};
+  this.raw('open');addEventListener('pagehide',()=>this.raw('close'));setTimeout(()=>{cb.open();startBeat()},50);return}
+ if(this.mode==='mqtt'){this.id='m'+Math.random().toString(36).slice(2,10);
+  const will={topic:this.t('h'),payload:JSON.stringify({f:this.id,k:'close'}),qos:0,retain:false};
+  this.mqConnect(will,c=>{c.subscribe([this.t('all'),this.t('c/'+this.id)]);
+   c.on('message',(tp,pl)=>{let m;try{m=JSON.parse(pl.toString())}catch(e){return}rx(m)});
+   this.raw('open');addEventListener('pagehide',()=>this.raw('close'));cb.open();startBeat();
+   // Kommt keine Antwort, gibt es die Lobby nicht
+   setTimeout(()=>{if(!this.gotWelcome){cb.error('Keine Lobby mit diesem Code gefunden. Code prüfen – der Host muss die Lobby offen haben.')}},8000)},cb.error);return}
+ if(typeof Peer==='undefined'){cb.error('Die Multiplayer-Bibliothek konnte nicht geladen werden.');return}
+ const p=new Peer({debug:0});this.peer=p;let opened=false;
+ const to=setTimeout(()=>{if(!opened)cb.error('Lobby nicht gefunden oder keine Verbindung. Code prüfen!')},12000);
+ p.on('open',id=>{this.id=id;const c=p.connect(this.PREFIX+code,{reliable:true,serialization:'json'});this.toHostConn=c;
+  c.on('open',()=>{opened=true;clearTimeout(to);cb.open()});c.on('data',d=>rx(d));c.on('close',()=>cb.close());c.on('error',()=>cb.close())});
+ p.on('error',e=>{clearTimeout(to);cb.error(e.type==='peer-unavailable'?'Keine Lobby mit diesem Code gefunden.':'Verbindungsfehler: '+(e.type||e))})},
+raw(k,d){if(this.mode==='local'){this.bc&&this
