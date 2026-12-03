@@ -36,7 +36,7 @@ Among Words ist ein 2D-Multiplayer-Partyspiel für bis zu 20 Spieler zum Stilmit
 - **Rangliste:** Über alle Runden einer Lobby hinweg.
 Der Fortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 
-### Aufgaben (19 Mini-Spiele, 24 Stationen)
+### Aufgaben (19 Mini-Spiele, 33 Stationen in 18 Räumen)
 Alle 30 Stilmittel aus dem Unterricht sind drin, mit eigenen Beispielen. Auf „Leicht“ kommen 12 vor, auf „Mittel“ 23, auf „Schwer“ alle 30.
 
 - **Kabel verbinden:** Zieh Kabel vom Stilmittel zum passenden Beispiel.

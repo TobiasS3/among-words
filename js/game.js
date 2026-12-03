@@ -250,7 +250,7 @@ function draw(t){const g=cx;g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#171b25
 function update(dt){if(!SN||!(SN.ph==='play'||inLobby()))return;let ix=input.x,iy=input.y;
  if(keys.ArrowLeft||keys.a)ix=-1;if(keys.ArrowRight||keys.d)ix=1;if(keys.ArrowUp||keys.w)iy=-1;if(keys.ArrowDown||keys.s)iy=1;
  const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}if(modal||ME.vent||$('wardrobe')){ix=0;iy=0}
- const ghost=!alive()&&!inLobby(),sp=[0,190,240,300][SN.set.spd||2]*(ghost?1.2:1);
+ const ghost=!alive()&&!inLobby(),sp=[0,220,280,350][SN.set.spd||2]*(ghost?1.2:1);
  if(ghost){my.x=Math.max(30,Math.min(MAP.W-30,my.x+ix*sp*dt));my.y=Math.max(30,Math.min(MAP.H-30,my.y+iy*sp*dt))}
  else if(!canStand(my.x,my.y)){const nx=my.x+ix*sp*dt,ny=my.y+iy*sp*dt;if(_canStand(nx,ny)){my.x=nx;my.y=ny}}
  else{const ox=my.x,oy=my.y;moveWithSlide(my,ix*sp*dt,iy*sp*dt);if(!canStand(my.x,my.y)){my.x=ox;my.y=oy}}
