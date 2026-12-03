@@ -5,15 +5,15 @@ const lvlPool=()=>pool();
 const TASKS={
 // Stilmittel erkennen: 2 gemischte Fragen
 quiz(box,done){let got=0;const kinds=shuf(['ex','ex','def','wirkung','group']);
- const next=()=>{box.innerHTML=dots(2,got)+'<div id="tq"></div>';renderMC($('tq'),mcQ(kinds[got]),ok=>{if(ok)got++;got>=2?done():next()})};next()},
+ const next=()=>{box.innerHTML=dots(1,got)+'<div id="tq"></div>';renderMC($('tq'),mcQ(kinds[got]),ok=>{if(ok)got++;got>=1?done():next()})};next()},
 // Definition zuordnen
-def(box,done){let got=0;const next=()=>{box.innerHTML=dots(2,got)+'<div id="tq"></div>';renderMC($('tq'),mcQ('def'),ok=>{if(ok)got++;got>=2?done():next()})};next()},
+def(box,done){let got=0;const next=()=>{box.innerHTML=dots(1,got)+'<div id="tq"></div>';renderMC($('tq'),mcQ('def'),ok=>{if(ok)got++;got>=1?done():next()})};next()},
 // Lückensatz: das richtige Wort macht das Stilmittel
 gap(box,done){const L=SN?SN.set.lvl:1,items=shuf(GAPS.filter(g=>SM[g[3]].l<=L)).slice(0,2);let k=0;
  const next=()=>{const[s,right,wrong,name]=items[k],opts=shuf([right,...wrong]);
-  box.innerHTML=dots(2,k)+`<p class="mut" style="margin:0">Mach daraus ${art(name)} <b style="color:var(--yel)">${esc(name)}</b>:</p><p class="gapq">${esc(s).replace('___','<span class="blank" id="bl">?</span>')}</p><div class="chips">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+  box.innerHTML=dots(1,k)+`<p class="mut" style="margin:0">Mach daraus ${art(name)} <b style="color:var(--yel)">${esc(name)}</b>:</p><p class="gapq">${esc(s).replace('___','<span class="blank" id="bl">?</span>')}</p><div class="chips">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
   setHint(()=>`${esc(name)} heißt: ${esc(SM[name].d)} Muster: ${esc(SM[name].t)}`);
-  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(o===right){mark(true);$('bl').textContent=o;$('bl').classList.add('fill');b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(()=>{k++;k>=2?done():next()},900)}
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(o===right){mark(true);$('bl').textContent=o;$('bl').classList.add('fill');b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(()=>{k++;k>=1?done():next()},900)}
    else{mark(false,name);b.classList.add('wrong');b.disabled=true;toast('Nicht ganz – '+SM[name].d,2600)}})};next()},
 // Kabel verbinden: Stilmittel links, Beispiel rechts – ziehen oder antippen
 wires(box,done){const P=pickNoClash(lvlPool(),4),cols=['#ff4b3e','#46d5e6','#ffd23f','#7cdb6b'],ex=shuf(P.map((n,i)=>({n,i,t:pick(SM[n].ex)})));let ok=0,sel=null;
@@ -53,21 +53,21 @@ rain(box,done){const P=lvlPool().filter(n=>SM[n].ex.length>=4),tg=pick(P),need=5
 // Klimax-Treppe: Wörter von schwach nach stark auf die Stufen stellen
 stairs(box,done){const seqs=shuf(KLIMAX).slice(0,2);let r=0;
  const next=()=>{const seq=seqs[r];let pos=0;
-  box.innerHTML=`${dots(2,r)}<p class="mut" style="margin:0">Bau eine <b style="color:var(--yel)">Klimax</b>: Stell die Wörter von schwach (unten) nach stark (oben) auf die Treppe.</p><div class="stairs">${[0,1,2].map(i=>`<div class="st s${i}" id="st${i}"></div>`).join('')}</div><div class="chips">${shuf(seq).map(w=>`<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+  box.innerHTML=`${dots(1,r)}<p class="mut" style="margin:0">Bau eine <b style="color:var(--yel)">Klimax</b>: Stell die Wörter von schwach (unten) nach stark (oben) auf die Treppe.</p><div class="stairs">${[0,1,2].map(i=>`<div class="st s${i}" id="st${i}"></div>`).join('')}</div><div class="chips">${shuf(seq).map(w=>`<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
   setHint(()=>pos<3?`Als Nächstes kommt „${esc(seq[pos])}“ – das ist das schwächste der übrigen Wörter.`:'',true);
-  box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(b.dataset.w===seq[pos]){mark(true);$('st'+pos).textContent=b.dataset.w;$('st'+pos).classList.add('fill');b.disabled=true;pos++;if(pos===3){sfx.right();setTimeout(()=>{r++;r>=2?done():next()},700)}}
+  box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(b.dataset.w===seq[pos]){mark(true);$('st'+pos).textContent=b.dataset.w;$('st'+pos).classList.add('fill');b.disabled=true;pos++;if(pos===3){sfx.right();setTimeout(()=>{r++;r>=1?done():next()},700)}}
    else{mark(false,'Klimax');b.classList.add('wrong');setTimeout(()=>{b.classList.remove('wrong')},400);toast('Das ist noch nicht das nächststärkere Wort.',1800)}})};next()},
 // Alliterations-Automat: drei Wörter mit gleichem Anfangslaut
 allit(box,done){const letters=shuf(Object.keys(ALLIT)).slice(0,2);let r=0;
  const next=()=>{const L=letters[r],good=shuf(ALLIT[L]).slice(0,3),bad=shuf(Object.keys(ALLIT).filter(x=>x!==L).flatMap(x=>ALLIT[x])).slice(0,6),tiles=shuf([...good,...bad]);let picked=[];
-  box.innerHTML=`${dots(2,r)}<p class="mut" style="margin:0">Bau eine <b style="color:var(--yel)">Alliteration</b>: Wähle 3 Wörter, die mit dem gleichen Laut beginnen.</p><div class="machine"><div class="screen" id="ms">_ _ _</div></div><div class="tiles">${tiles.map(w=>`<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+  box.innerHTML=`${dots(1,r)}<p class="mut" style="margin:0">Bau eine <b style="color:var(--yel)">Alliteration</b>: Wähle 3 Wörter, die mit dem gleichen Laut beginnen.</p><div class="machine"><div class="screen" id="ms">_ _ _</div></div><div class="tiles">${tiles.map(w=>`<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
   setHint(()=>`Such Wörter, die mit „${L}“ anfangen.`);
   box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;const first=picked[0]?picked[0][0].toUpperCase():null;
    if((first&&w[0].toUpperCase()!==first)||(!first&&!good.includes(w)&&!ALLIT[w[0].toUpperCase()])){mark(false,'Alliteration');b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),400);return}
    if(!first&&w[0].toUpperCase()!==L){/* anderer Buchstabe ist auch okay, wenn es 3 davon gibt */}
    const cnt=tiles.filter(t=>t[0].toUpperCase()===w[0].toUpperCase()).length;if(!first&&cnt<3){mark(false,'Alliteration');b.classList.add('wrong');toast('Davon gibt es keine 3 Wörter – nimm einen anderen Anfangslaut.',2200);setTimeout(()=>b.classList.remove('wrong'),400);return}
    picked.push(w);b.disabled=true;b.classList.add('ok2');$('ms').textContent=picked.join(' ');sfx.right();
-   if(picked.length===3){stats.r++;$('ms').classList.add('win');setTimeout(()=>{r++;r>=2?done():next()},900)}})};next()},
+   if(picked.length===3){stats.r++;$('ms').classList.add('win');setTimeout(()=>{r++;r>=1?done():next()},900)}})};next()},
 // Prüfung: 4 Fragen in 45 Sekunden, mindestens 3 richtig – mit österreichischer Note
 exam(box,done){const kinds=['ex','def','wirkung','ex','group','def'];
  const start=()=>{let k=0,got=0,left=45;const qs=shuf(kinds).slice(0,4);
@@ -82,16 +82,16 @@ exam(box,done){const kinds=['ex','def','wirkung','ex','group','def'];
 
 // Text-Detektiv: Welcher Satz enthält das gesuchte Stilmittel?
 find(box,done){let r=0;const next=()=>{const P=pool(),tg=pick(P),oth=pickNoClash(P.filter(n=>SM[n].c!==SM[tg].c),3,[tg]),items=shuf([tg,...oth]).map(n=>({n,t:pick(SM[n].ex)}));
-  box.innerHTML=`${dots(2,r)}<p class="q">Welcher Satz enthält ${art(tg)} <i>${esc(tg)}</i>?</p><div class="textblk">${items.map((it,i)=>`<button data-i="${i}">„${esc(it.t)}“</button>`).join('')}</div>`;
+  box.innerHTML=`${dots(1,r)}<p class="q">Welcher Satz enthält ${art(tg)} <i>${esc(tg)}</i>?</p><div class="textblk">${items.map((it,i)=>`<button data-i="${i}">„${esc(it.t)}“</button>`).join('')}</div>`;
   setHint(()=>`Achte auf das Muster: ${esc(SM[tg].t)}`);
-  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];if(it.n===tg){mark(true);b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);r++;setTimeout(()=>r>=2?done():next(),700)}
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];if(it.n===tg){mark(true);b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);r++;setTimeout(()=>r>=1?done():next(),700)}
    else{mark(false,tg);b.classList.add('wrong');b.disabled=true;b.insertAdjacentHTML('beforeend',`<small>Das ist ${art(it.n)} ${esc(it.n)}.</small>`)}})};next()},
 // Wörter markieren: genau die Wörter antippen, die das Stilmittel bilden
 mark(box,done){const cand=['Anapher','Epipher','Repetitio','Alliteration'].filter(n=>pool().includes(n));let r=0;
  const next=()=>{const name=pick(cand),ex=pick(SM[name].ex.filter(e=>markTargets(name,e).size>=2)),toks=ex.split(' '),tg=markTargets(name,ex);let found=0;
-  box.innerHTML=`${dots(2,r)}<p class="q">Tippe alle Wörter an, die ${art(name)} <i>${esc(name)}</i> bilden.</p><div class="words">${toks.map((w,i)=>`<button data-i="${i}">${esc(w)}</button>`).join('')}</div><p class="mut" id="mk" style="margin:4px 0 0">0 von ${tg.size} gefunden</p>`;
+  box.innerHTML=`${dots(1,r)}<p class="q">Tippe alle Wörter an, die ${art(name)} <i>${esc(name)}</i> bilden.</p><div class="words">${toks.map((w,i)=>`<button data-i="${i}">${esc(w)}</button>`).join('')}</div><p class="mut" id="mk" style="margin:4px 0 0">0 von ${tg.size} gefunden</p>`;
   setHint(()=>name==='Alliteration'?'Schau auf die Anfangsbuchstaben.':name==='Anapher'?'Schau auf den Anfang jedes Satzteils.':name==='Epipher'?'Schau auf das Ende jedes Satzteils.':'Welches Wort kommt mehrmals vor?');
-  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(tg.has(+b.dataset.i)){mark(true);b.classList.add('ok2');b.disabled=true;found++;$('mk').textContent=`${found} von ${tg.size} gefunden`;if(found===tg.size){r++;setTimeout(()=>r>=2?done():next(),600)}}
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(tg.has(+b.dataset.i)){mark(true);b.classList.add('ok2');b.disabled=true;found++;$('mk').textContent=`${found} von ${tg.size} gefunden`;if(found===tg.size){r++;setTimeout(()=>r>=1?done():next(),600)}}
    else{mark(false,name);b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),400)}})};next()},
 // Memory: Stilmittel und Beispiel als Paar aufdecken
 memory(box,done){const P=pickNoClash(pool(),4),cards=shuf([...P.map(n=>({n,t:n,k:'n'})),...P.map(n=>({n,t:'„'+pick(SM[n].ex)+'“',k:'e'}))]);let open=[],pairs=0,busy=false,peek=false;
@@ -108,9 +108,9 @@ detect(box,done){const P=pickNoClash(pool(),4),nWrong=Math.random()<.5?1:2,items
   else{mark(false,it.n);b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),400);toast('Das Etikett stimmt: '+it.n,1800)}})},
 // Satz-Puzzle: Beispielsatz aus Wortkacheln zusammenbauen
 puzzle(box,done){let r=0;const next=()=>{const cands=pool().flatMap(n=>SM[n].ex.map(e=>[n,e])).filter(([n,e])=>{const k=e.split(' ').length;return k>=4&&k<=10&&!e.includes('(')});const[name,ex]=pick(cands),seq=ex.split(' ');let pos=0;
-  box.innerHTML=`${dots(2,r)}<p class="q">Bau ${art(name)} <i>${esc(name)}</i> zusammen!</p><div class="built" id="pz">&nbsp;</div><div class="chips">${shuf(seq.map((w,i)=>[w,i])).map(([w,i])=>`<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+  box.innerHTML=`${dots(1,r)}<p class="q">Bau ${art(name)} <i>${esc(name)}</i> zusammen!</p><div class="built" id="pz">&nbsp;</div><div class="chips">${shuf(seq.map((w,i)=>[w,i])).map(([w,i])=>`<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
   setHint(()=>pos<seq.length?`Das nächste Wort ist „${esc(seq[pos])}“.`:'',true);
-  box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(b.dataset.w===seq[pos]){pos++;b.disabled=true;b.classList.add('ok2');sfx.click();$('pz').textContent=seq.slice(0,pos).join(' ');if(pos===seq.length){mark(true);$('pz').classList.add('win');r++;setTimeout(()=>r>=2?done():next(),900)}}
+  box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(b.dataset.w===seq[pos]){pos++;b.disabled=true;b.classList.add('ok2');sfx.click();$('pz').textContent=seq.slice(0,pos).join(' ');if(pos===seq.length){mark(true);$('pz').classList.add('win');r++;setTimeout(()=>r>=1?done():next(),900)}}
    else{mark(false,name);b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),400)}})};next()},
 // Gruppen sortieren: Stilmittel in die richtige Gruppe
 groups(box,done){const P=pool(),cats=shuf([...new Set(P.map(n=>SM[n].c))].filter(c=>P.filter(n=>SM[n].c===c).length>=2)).slice(0,3),names=shuf(cats.flatMap(c=>shuf(P.filter(n=>SM[n].c===c)).slice(0,2)));let sel=null,ok=0;
@@ -124,7 +124,7 @@ marathon(box,done){const start=()=>{let k=0,got=0;const res=[];const qs=shuf(['e
   const next=()=>{if(k>=6){if(got>=5){box.innerHTML=`<div class="exintro"><b>Ziel erreicht!</b><p>${got} von 6 richtig</p></div>`;sfx.right();setTimeout(done,1000)}else{box.innerHTML=`<div class="exintro"><b>${got} von 6</b><p>Du brauchst mindestens 5. Nochmal!</p><button class="big" id="mr">Neuer Lauf</button></div>`;$('mr').onclick=()=>{sfx.click();start()}}return}
    box.innerHTML=`<div class="track">${Array.from({length:6},(_,i)=>`<i class="${res[i]===1?'ok':res[i]===0?'no':i===k?'cur':''}"></i>`).join('')}</div><div id="mq2"></div>`;renderMC($('mq2'),mcQ(qs[k]),ok=>{res[k]=ok?1:0;if(ok)got++;k++;next()})};next()};start()},
 // Wisch-Check: Stimmt das Etikett? Karte nach rechts (stimmt) oder links (stimmt nicht) wischen
-swipe(box,done){let got=0;const N=6;
+swipe(box,done){let got=0;const N=4;
  const next=()=>{if(got>=N){done();return}const P=pool(),n=pick(P),ok=Math.random()<.5,lab=ok?n:pick(P.filter(x=>!clash(x,n))),ex=pick(SM[n].ex);
   box.innerHTML=`<div class="track">${Array.from({length:N},(_,i)=>`<i class="${i<got?'ok':i===got?'cur':''}"></i>`).join('')}</div><p class="mut" style="margin:0;text-align:center">Stimmt das Etikett? Wisch die Karte oder tipp unten.</p>
   <div class="swzone"><div class="swcard" id="swc"><span class="lab">${esc(lab)}</span><p>„${esc(ex)}“</p><em class="stl no">✗</em><em class="stl yes">✓</em></div></div>

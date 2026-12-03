@@ -93,8 +93,8 @@ function showHow(){const d=document.createElement('div');d.className='ov';d.inne
 <button class="big" id="hok">Alles klar!</button></div>`;document.body.append(d);const c=()=>{sfx.click();d.remove()};$('hx').onclick=c;$('hok').onclick=c}
 
 /* ---------- Lobby (begehbar) ---------- */
-const SETS=[['imp','Impostors',[[1,'1'],[2,'2'],[3,'3'],[4,'4']]],['kcd','Ausschalt-Abklingzeit',[[15,'15 s'],[25,'25 s'],[35,'35 s'],[45,'45 s']]],
-['disc','Diskussion',[[0,'aus'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[120,'2 min']]],['vote','Abstimmung',[[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'60 s']]],
+const SETS=[['imp','Impostors',[[1,'1'],[2,'2'],[3,'3'],[4,'4']]],['kcd','Ausschalt-Abklingzeit',[[30,'30 s'],[45,'45 s'],[60,'60 s'],[75,'75 s']]],
+['disc','Diskussion vor dem Abstimmen',[[0,'aus'],[10,'10 s'],[15,'15 s'],[30,'30 s'],[60,'60 s']]],['vote','Abstimmung',[[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'60 s']]],
 ['tasks','Aufgaben pro Spieler',[[3,'3'],[4,'4'],[5,'5'],[6,'6']]],['lvl','Schwierigkeit',[[1,'Leicht'],[2,'Mittel'],[3,'Schwer']]],
 ['vis','Sicht der Crew',[[1,'klein'],[2,'normal'],[3,'groß']]],['spd','Lauftempo',[[1,'langsam'],[2,'normal'],[3,'schnell']]],
 ['bells','Notfall-Glocke pro Spieler',[[0,'0'],[1,'1'],[2,'2']]],['det','Rolle: Detektiv',[[1,'an'],[0,'aus']]],['tea','Rolle: Lehrer',[[1,'an'],[0,'aus']]],
@@ -317,11 +317,11 @@ function ventBar(){const b=$('ventBar');if(!ME.vent||!SN||SN.ph!=='play'){b.clas
  b.classList.remove('hide');b.innerHTML=`<small>Im Schacht · ${esc(roomName(v.r))}</small><div>${v.to.map(id=>{const n=MAP.vents.find(q=>q.id===id);const a=Math.atan2(n.y-v.y,n.x-v.x)*180/Math.PI;return`<button data-v="${id}"><i style="transform:rotate(${a}deg)">➜</i>${esc(roomName(n.r))}</button>`}).join('')}<button class="big" id="vOut">Raus</button></div>`;
  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{sfx.vent();NET.up({t:'vent',a:'go',v:+x.dataset.v})});$('vOut').onclick=()=>{sfx.vent();NET.up({t:'vent',a:'out'})}}
 
-on('bUse',()=>{if(modal)return;if(near.fix)openFix(near.fix);else if(near.task)openTask(near.task);else if(near.sec)openCams();else if(near.vent){sfx.vent();NET.up({t:'vent',a:'in',v:near.vent.id})}else if(near.bell){NET.up({t:'bell'})}});
-on('bRep',()=>{if(near.body)NET.up({t:'report',b:near.body[0]})});
+on('bUse',()=>{if(modal)return;if(near.fix)openFix(near.fix);else if(near.task)openTask(near.task);else if(near.sec)openCams();else if(near.vent){sfx.vent();NET.up({t:'vent',a:'in',v:near.vent.id})}else if(near.bell){miniQuiz('Notfall-Meeting','Erst richtig antworten, dann läutet die Glocke!',ok=>{if(ok)NET.up({t:'bell'});else toast('Falsch – versuch es nochmal!')})}});
+on('bRep',()=>{if(!near.body||modal)return;const b=near.body[0];miniQuiz('Leiche melden','Erst richtig antworten, dann wird gemeldet!',ok=>{if(ok){NET.up({t:'report',b});toast('Gemeldet!')}else toast('Falsch – versuch es nochmal!')})});
 on('bProt',()=>{if(near.prot){NET.up({t:'protect',v:near.prot});sfx.shield()}});
 on('bKill',()=>{if(modal)return;const t=Date.now();if(ME.kcdUntil>t){const s=Math.ceil((ME.kcdUntil-t)/1000);if(ME.kcdUsed){toast('Noch '+s+' s warten.');return}
-  miniQuiz('Abklingzeit: noch '+s+' s','Richtig = sofort wieder bereit, falsch = 5 s länger',ok=>{NET.up({t:'kcdreset',ok:ok?1:0});toast(ok?'Abklingzeit zurückgesetzt!':'Falsch – 5 Sekunden extra.')});return}const v=near.killAny;if(!v){toast('Niemand in Reichweite.');return}
+  miniQuiz('Abklingzeit: noch '+s+' s','Richtig = Abklingzeit halbiert, falsch = 5 s länger',ok=>{NET.up({t:'kcdreset',ok:ok?1:0});toast(ok?'Abklingzeit halbiert!':'Falsch – 5 Sekunden extra.')});return}const v=near.killAny;if(!v){toast('Niemand in Reichweite.');return}
  if(SN.set.killq)miniQuiz('Ausschalten','Richtig antworten, dann wird ausgeschaltet!',ok=>{if(ok)NET.up({t:'kill',v});else{NET.up({t:'killfail'});toast('Falsch! Abklingzeit läuft.')}});else NET.up({t:'kill',v})});
 on('bSab',()=>{if(modal)return;const t=Date.now(),scd=Math.ceil((ME.scdUntil-t)/1000),dcd=Math.ceil((ME.dcdUntil-t)/1000),sabOk=!SN.sab&&scd<=0;
  const rooms=MAP.rooms.filter(r=>MAP.doors.some(d=>d.x<r.x+r.w&&d.x+d.w>r.x&&d.y<r.y+r.h&&d.y+d.h>r.y));
@@ -385,14 +385,19 @@ function miniQuiz(head,sub,cb){openBox(head,sub);const box=$('mb');let left=10,d
 /* ---------- Meeting ---------- */
 let mtSig='',chatN=0,mySel=null;
 const pById=id=>SN.pl.find(x=>x[0]===id);
+let chatUnread=0;
 function meetingUI(){const m=SN.mt;if(!m)return;let ov=$('mtov');
  if(!ov){ov=document.createElement('div');ov.className='ov';ov.id='mtov';mtSig='';chatN=0;mySel=null;
   ov.innerHTML=`<div class="box mt"><div class="head"><div><small id="mst"></small><h2 id="mh" style="margin:2px 0 0"></h2></div><div class="tm" id="mtm"></div></div>
-  <p class="mut" id="minfo" style="margin:0"></p><div class="vgrid" id="vg"></div>
-  <div class="two" id="vbtn"><button class="ghost" id="vskip">Überspringen</button><button class="big" id="vok" disabled style="min-height:48px;font-size:16px">Stimme abgeben</button></div>
-  <div class="chat" id="chat"><p class="mut">Noch keine Nachrichten. Ihr könnt auch einfach laut reden!</p></div>
-  <div class="row" id="chrow"><input id="chin" placeholder="Nachricht …" maxlength="120"><button class="alt" id="chs" style="flex:none">Senden</button></div></div>`;
-  document.body.append(ov);
+  <p class="mut" id="minfo" style="margin:0"></p>
+  <div class="mtabs"><button data-tab="v" class="on">Abstimmen</button><button data-tab="c">Chat <i id="chn" class="hide"></i></button><button id="mmap">Karte</button></div>
+  <div class="mtbody"><div id="vtab" class="mtpane on"><div class="vgrid" id="vg"></div>
+  <div class="two" id="vbtn"><button class="ghost" id="vskip">Überspringen</button><button class="big" id="vok" disabled style="min-height:48px;font-size:16px">Stimme abgeben</button></div></div>
+  <div id="ctab" class="mtpane"><div class="chat" id="chat"><p class="mut">Noch keine Nachrichten. Ihr könnt auch einfach laut reden!</p></div>
+  <div class="row" id="chrow"><input id="chin" placeholder="Nachricht …" maxlength="120"><button class="alt" id="chs" style="flex:none">Senden</button></div></div></div></div>`;
+  document.body.append(ov);chatUnread=0;
+  ov.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx.click();const c=b.dataset.tab==='c';ov.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('vtab').classList.toggle('on',!c);$('ctab').classList.toggle('on',c);if(c){chatUnread=0;$('chn').classList.add('hide');$('chat').scrollTop=1e6}});
+  $('mmap').onclick=()=>{sfx.click();showMap()};
   const send=()=>{const v=$('chin').value.trim();if(v){NET.up({t:'chat',x:v});$('chin').value=''}};$('chs').onclick=send;$('chin').onkeydown=e=>{if(e.key==='Enter')send()};
   $('vskip').onclick=()=>{A.init();sfx.vote();NET.up({t:'vote',v:'skip'})};$('vok').onclick=()=>{if(mySel){A.init();sfx.vote();NET.up({t:'vote',v:mySel})}};
   $('mh').innerHTML=m.body?`${blobSVG(COLORS[m.bc],'x',34)} ${esc(m.body)} wurde gefunden`:'Notfall-Meeting!';
@@ -409,10 +414,11 @@ function meetingUI(){const m=SN.mt;if(!m)return;let ov=$('mtov');
   $('vg').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{A.init();sfx.click();mySel=b.dataset.v;mtSig='';meetingUI()});
   $('vbtn').classList.toggle('hide',!!res||!a||voted);$('vskip').disabled=m.st!=='vote';$('vok').disabled=m.st!=='vote'||!mySel;
   $('chrow').classList.toggle('hide',!a);if(res)sfx.drum()}
- if(m.chat.length!==chatN){chatN=m.chat.length;const c=$('chat');c.innerHTML=m.chat.map(x=>`<p><b style="color:${COLORS[x[1]]}">${esc(x[0])}:</b> ${esc(x[2])}</p>`).join('')||c.innerHTML;c.scrollTop=1e6;if(chatN)sfx.tick()}}
+ if(m.chat.length!==chatN){const add=m.chat.length-chatN;chatN=m.chat.length;const c=$('chat');c.innerHTML=m.chat.map(x=>`<p style="--pc:${COLORS[x[1]]}"><b>${esc(x[0])}</b>${esc(x[2])}</p>`).join('')||c.innerHTML;c.scrollTop=1e6;
+  if(chatN){sfx.tick();if(!$('ctab').classList.contains('on')&&innerWidth<820){chatUnread+=Math.max(1,add);$('chn').textContent=chatUnread;$('chn').classList.remove('hide')}}}}
 
 /* ---------- Rauswurf ---------- */
-function ejectUI(){$('mtov')&&$('mtov').remove();const e=SN.ej||{};const d=document.createElement('div');d.className='ej';d.id='ejov';
+function ejectUI(){closeModal();$('mtov')&&$('mtov').remove();const e=SN.ej||{};const d=document.createElement('div');d.className='ej';d.id='ejov';
  const line=e.n?(e.imp===1?`${e.n} war ein Impostor.`:e.imp===0?`${e.n} war kein Impostor.`:`${e.n} wurde rausgeworfen.`):'Niemand wurde rausgeworfen.';
  const sub=e.n&&e.left>=0?(e.left===0?'Kein Impostor mehr übrig.':`Noch ${e.left} Impostor${e.left>1?'s':''} übrig.`):'';
  d.innerHTML=`<div class="ejsky"></div><div class="stage">${e.n?`<div class="flyer">${blobSVG(COLORS[e.c],'x',110,e.h)}</div>`:''}</div><p class="type" id="ety"></p><p class="sub" id="esb"></p>`;document.body.append(d);

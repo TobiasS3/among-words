@@ -1,6 +1,6 @@
 // Among Words – Spiellogik. Läuft nur im Browser des Hosts, der Host entscheidet alles.
 const SV={players:{},ph:'lobby',bodies:[],sab:null,sabCd:0,doors:{},dcd:0,mt:null,ej:null,end:null,loop:null,phaseUntil:0,cnt:0,watch:{},score:{},round:0,
-set:{imp:1,kcd:25,disc:45,vote:30,tasks:4,lvl:1,vis:2,spd:2,bells:1,confirm:1,killq:0,sab:1,anon:0,vents:1,det:1,tea:1,eng:1,elec:1}};
+set:{imp:1,kcd:45,disc:10,vote:30,tasks:4,lvl:1,vis:2,spd:2,bells:1,confirm:1,killq:0,sab:1,anon:0,vents:1,det:1,tea:1,eng:1,elec:1}};
 const R={kill:135,rep:150,use:100,bell:120,fix:130,vent:95,sec:110,prot:170};
 const now=()=>Date.now();
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -50,7 +50,7 @@ case'kill':{const v=SV.players[m.v];if(!p||!v||SV.ph!=='play'||p.role!=='imp'||!
  p.x=v.x;p.y=v.y;NET.send(v.id,{t:'ev',k:'killed',by:p.c,bh:p.h});NET.send(id,{t:'ev',k:'kill',x:v.x,y:v.y});sendMe(id);sendMe(v.id);svCheck();break}
 case'killfail':if(p&&p.role==='imp'){p.kcd=t+Math.round(SV.set.kcd*600);sendMe(id)}break;
 // Impostor löst eine Aufgabe: Abklingzeit sofort vorbei (einmal pro Abklingzeit), falsch = 5 s Strafe
-case'kcdreset':if(p&&p.role==='imp'&&p.alive&&SV.ph==='play'&&t<p.kcd&&!p.kcdUsed){p.kcdUsed=true;if(m.ok)p.kcd=t;else p.kcd+=5000;sendMe(id)}break;
+case'kcdreset':if(p&&p.role==='imp'&&p.alive&&SV.ph==='play'&&t<p.kcd&&!p.kcdUsed){p.kcdUsed=true;if(m.ok)p.kcd=t+Math.round((p.kcd-t)/2);else p.kcd+=5000;sendMe(id)}break;
 case'report':{const b=SV.bodies.find(x=>x.id===m.b);if(!p||!b||!p.alive||SV.ph!=='play'||dist(p,b)>R.rep*1.6)return;svMeeting(p,b);break}
 case'bell':if(!p||!p.alive||SV.ph!=='play'||p.bells<=0||dist(p,MAP.bell)>R.bell*1.6)return;
  if(SV.sab&&SV.sab.k==='fire'){NET.send(id,{t:'ev',k:'toast',x:'Während des Feueralarms geht die Glocke nicht!'});return}
@@ -75,7 +75,7 @@ case'chat':if(p&&p.alive&&SV.ph==='meeting'){const x=String(m.x||'').replace(/[<
 
 function svStart(){const ps=plist().filter(p=>p.conn),S=SV.set;if(ps.length<need()){SV.ph='lobby';return}
  const ids=shuffleA(ps.map(p=>p.id)),t=now();SV.round++;
- ps.forEach(p=>{p.role=ids.indexOf(p.id)<S.imp?'imp':'crew';p.role2=null;p.alive=true;p.done=[];p.bells=S.bells;p.kcd=t+12000;p.kcdUsed=false;p.right=0;p.wrong=0;p.vent=null;p.shield=false;p.protUsed=false;p.protWho=null;p.saved=0;p.kills=0;p.fixes=0;p.vImp=0;p.vents=0;
+ ps.forEach(p=>{p.role=ids.indexOf(p.id)<S.imp?'imp':'crew';p.role2=null;p.alive=true;p.done=[];p.bells=S.bells;p.kcd=t+Math.max(20000,SV.set.kcd*600);p.kcdUsed=false;p.right=0;p.wrong=0;p.vent=null;p.shield=false;p.protUsed=false;p.protWho=null;p.saved=0;p.kills=0;p.fixes=0;p.vImp=0;p.vents=0;
   p.tasks=shuffleA(MAP.stations.map(s=>s.id)).slice(0,S.tasks)});
  // Sonderrollen: zufällige Reihenfolge, es bleibt immer mindestens ein normales Crew-Mitglied
  const crew=shuffleA(ps.filter(p=>p.role==='crew'));for(const r of shuffleA(['det','tea','eng','elec'].filter(r=>S[r])))if(crew.length>=2)crew.pop().role2=r;

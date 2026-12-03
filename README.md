@@ -21,7 +21,8 @@ Among Words ist ein 2D-Multiplayer-Partyspiel für bis zu 20 Spieler zum Stilmit
 - **Lehrer:** Kann einmal pro Runde jemanden beschützen.
 - **Ingenieur:** Kann wie der Impostor durch die Lüftungsschächte kriechen.
 - **Elektrotechniker:** Sieht immer, wie viele Spieler noch leben.
-- **Abklingzeit:** Läuft sie noch, kann der Impostor einmal eine schnelle Aufgabe lösen. Richtig = sofort wieder bereit, falsch = 5 s länger.
+- **Abklingzeit:** Läuft sie noch, kann der Impostor einmal eine schnelle Aufgabe lösen. Richtig = Abklingzeit halbiert, falsch = 5 s länger.
+- **Melden:** Wer eine Leiche meldet, muss vorher eine schnelle Frage richtig beantworten.
 - **Tipps:** Jede Aufgabe hat einen Tipp-Knopf (außer der Prüfung).
 - **Überwachung:** In der Direktion sieht man vier Kameras live. Solange jemand zuschaut, blinken sie rot.
 - **Melden & Glocke:** Wer eine ausgeschaltete Figur findet, meldet sie. Mit der Schulglocke in der Aula ruft man ein Notfall-Meeting ein.
@@ -55,7 +56,7 @@ Alle 30 Stilmittel aus dem Unterricht sind drin, mit eigenen Beispielen. Auf „
 - **Stilmittel-Marathon** (lang): 6 Fragen hintereinander, mindestens 5 richtig.
 - **Merken & Aufklappen:** 4 Beispiele kurz anschauen, dann klappen sie zu – wo war welches Stilmittel?
 - **Beispiele zuordnen:** Beispiel-Karten in die richtige Stilmittel-Box ziehen.
-- **Wisch-Check:** Stimmt das Etikett zum Beispiel? Karte nach rechts oder links wischen, 6 Stück.
+- **Wisch-Check:** Stimmt das Etikett zum Beispiel? Karte nach rechts oder links wischen, 4 Stück.
 - **Prüfung** (Prüfungsraum): 4 Fragen in 45 s, mit Note von „Sehr gut“ bis „Nicht genügend“**
 
 ### Sabotagen
