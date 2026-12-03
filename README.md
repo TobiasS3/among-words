@@ -14,12 +14,23 @@ Among Words ist ein 2D-Multiplayer-Partyspiel zum Stilmittel-Lernen. Gespielt wi
 
 ## Regeln
 
-- **Crew:** In jedem Raum der Schule erledigt ihr Stilmittel-Aufgaben. Wenn alle Aufgaben erledigt sind, gewinnt die Crew.
-- **Impostor:** Er schaltet heimlich Crew-Mitglieder aus und sabotiert die Schule. Wenn das Impostor-Quiz eingeschaltet ist, muss er vorher eine Stilmittel-Frage richtig beantworten.
+- **Lobby:** In der Lobby lauft ihr schon durch die Schule. Der Host stellt die Regeln ein und startet mit einem Countdown.
+- **Crew:** In jedem Raum der Schule erledigt ihr Stilmittel-Minispiele. Wenn alle Aufgaben erledigt sind, gewinnt die Crew.
+- **Impostor:** Er schaltet heimlich aus, sabotiert (Stromausfall, WLAN weg, Feueralarm, Türen schließen) und kriecht durch Lüftungsschächte.
+- **Detektiv:** Sieht die frischen Fußspuren aller Spieler.
+- **Lehrer:** Kann einmal pro Runde jemanden beschützen.
+- **Überwachung:** In der Direktion sieht man vier Kameras live. Solange jemand zuschaut, blinken sie rot.
 - **Melden & Glocke:** Wer eine ausgeschaltete Figur findet, meldet sie. Mit der Schulglocke in der Aula ruft man ein Notfall-Meeting ein.
 - **Meeting:** Erst wird diskutiert, dann abgestimmt. Wer die meisten Stimmen hat, fliegt raus.
 - **Geister:** Ausgeschaltete Spieler gehen durch Wände und erledigen weiter Aufgaben.
-- **Sieg:** Die Crew gewinnt, wenn alle Aufgaben erledigt oder alle Impostors draußen sind. Die Impostors gewinnen, wenn sie gleich viele sind wie die Crew oder der Feueralarm abläuft.
+- **Sicht:** Wände werfen Schatten, man sieht nur, was im Blickfeld liegt.
+
+### Fortschritt
+- **XP & Level:** Nach jedem Spiel gibt's XP für Aufgaben, richtige Antworten, Siege und mehr.
+- **Hüte:** 15 Hüte, freigeschaltet über Level und Erfolge.
+- **Erfolge:** 12 Erfolge, z. B. „Fehlerfrei“, „Feuerwehr“, „Schachtratte“.
+- **Rangliste:** Über alle Runden einer Lobby hinweg.
+Der Fortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 
 ### Aufgaben (8 Mini-Spiele)
 - **Kabel verbinden:** Zieh Kabel vom Stilmittel zum passenden Beispiel.
@@ -58,7 +69,9 @@ js/audio.js       Sound-Engine
 js/net.js         Netzwerk (MQTT, optional PeerJS, lokaler Testmodus)
 js/server.js      Spiellogik (läuft beim Host)
 js/art.js         Grafik der Schule + Kollision
-js/game.js        Client: Menü, Lobby, Kamera, Steuerung, HUD, Meetings
+js/progress.js    XP, Level, Hüte, Erfolge
+js/game.js        Client: Menü, Lobby, Kamera, Sicht, Steuerung, HUD, Meetings
+js/fx.js          Zwischensequenzen, Countdown, Level-Up, Überwachungskameras
 js/tasks.js       Die 8 Aufgaben-Minispiele
 ```
 

@@ -20,15 +20,23 @@
 <div id="game" class="hide"><canvas id="cv"></canvas><div id="joy"></div></div>
 <div id="stick"><i></i></div>
 
-<div class="hud hide" id="hudTop">
+<div class="hud hide" id="hudTop" data-ph="play">
  <div id="taskBox"><b><span id="tlTitle">Deine Aufgaben</span><span id="prT">0 %</span></b><div id="taskBar"><i></i></div><ul id="taskList"></ul></div>
  <div class="hbtns"><button class="ib" id="bMap" aria-label="Schulplan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button></div>
 </div>
-<div class="hud hide" id="sabBanner"></div>
+<div class="hud hide" id="sabBanner" data-ph="x"></div>
+<div class="hud hide" id="lobbyHud" data-ph="lobby">
+ <div class="lb-top"><div class="lb-code"><small>Lobby-Code</small><b id="lbCode"></b></div><button class="ib" id="lbCopy" aria-label="Link kopieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+ <p class="lb-info" id="lbInfo"></p>
+ <div class="lb-bar"><button id="lbLook">Aussehen</button><button id="lbRank">Rangliste</button><button id="lbSet">Regeln</button><button class="ghost" id="lbLeave">Verlassen</button></div>
+ <button class="big" id="lbGo">Spiel starten</button><p class="lb-wait" id="lbWait">Lauf herum, bis der Host startet …</p>
+</div>
 <div class="hud hide" id="roomTag"></div>
-<div class="hud hide" id="acts">
+<div class="hud hide" id="ventBar" data-ph="x"></div>
+<div class="hud hide" id="acts" data-ph="play">
  <button class="act sab" id="bSab"><span class="cd hide"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Sabotage</button>
  <button class="act kill" id="bKill"><span class="cd hide"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Ausschalten</button>
+ <button class="act prot" id="bProt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Schützen</button>
  <button class="act rep" id="bRep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21V4h11l-1 4 6 1-2 7H9"/></svg>Melden</button>
  <button class="act use" id="bUse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a2 2 0 0 1 4 0v6m0-1a2 2 0 0 1 4 0v2m0-1a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l1 1"/></svg><span>Benutzen</span></button>
 </div>
@@ -47,7 +55,9 @@
 <script src="js/net.js"></script>
 <script src="js/server.js"></script>
 <script src="js/art.js"></script>
+<script src="js/progress.js"></script>
 <script src="js/game.js"></script>
+<script src="js/fx.js"></script>
 <script src="js/tasks.js"></script>
 </body>
 </html>

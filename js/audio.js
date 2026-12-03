@@ -35,5 +35,9 @@ power:()=>{A.tone(400,.9,'sawtooth',.1,0,40);A.noise(.4,.15,600,100)},
 fixed:()=>[659,880,1319].forEach((f,i)=>A.tone(f,.3,'triangle',.12,i*.1)),
 alarm:()=>{A.tone(880,.35,'square',.07);A.tone(660,.35,'square',.07,.4)},
 sab:()=>{A.tone(180,.6,'sawtooth',.12,0,90);A.noise(.5,.15,400,1600)},
-start:()=>{A.tone(440,.12,'square',.06);A.tone(880,.2,'square',.06,.12)}};
+start:()=>{A.tone(440,.12,'square',.06);A.tone(880,.2,'square',.06,.12)},
+slam:()=>{A.noise(.35,.4,300,80);A.tone(90,.3,'square',.15,0,50)},
+vent:()=>{A.noise(.25,.25,1200,400);A.tone(220,.15,'square',.06,.05,140)},
+shield:()=>[880,1175,1568].forEach((f,i)=>A.tone(f,.3,'sine',.12,i*.06)),
+drum:()=>{A.tone(110,.25,'sine',.6,0,45);A.noise(.12,.25,900,300)}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};

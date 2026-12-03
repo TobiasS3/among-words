@@ -133,3 +133,41 @@ const SABS={light:{n:"Stromausfall",t:"Licht aus – die Crew sieht fast nichts.
 wifi:{n:"WLAN weg",t:"Aufgabenliste, Fortschritt und Pfeile verschwinden.",fix:"Router im Serverraum"},
 fire:{n:"Feueralarm",t:"Wird er nicht rechtzeitig gestoppt, gewinnen die Impostors!",fix:"Brandmeldezentrale in der Direktion"}};
 const roomAt=(x,y)=>{for(const r of MAP.rooms)if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)return r;for(const h of MAP.halls)if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)return h;return null};
+
+// ---------- Lüftungsschächte, Überwachung, Kameras ----------
+MAP.vents=[{id:1,x:500,y:150,r:"edv",to:[2,3]},{id:2,x:180,y:1085,r:"chem",to:[1,3]},{id:3,x:520,y:1520,r:"kla",to:[1,2]},
+{id:4,x:1380,y:330,r:"dir",to:[5,6]},{id:5,x:1800,y:800,r:"kan",to:[4,6]},{id:6,x:1250,y:1515,r:"srv",to:[4,5]},
+{id:7,x:2240,y:150,r:"mus",to:[8,9]},{id:8,x:2470,y:800,r:"turn",to:[7,9]},{id:9,x:920,y:1600,r:"haus",to:[7,8]}];
+MAP.sec={x:1540,y:340,r:"dir",n:"Überwachung"};
+MAP.cams=[{x:1180,y:590,n:"Gang Nord",w:620,h:300},{x:1000,y:980,n:"Aula",w:620,h:440},{x:1150,y:1320,n:"Gang Süd",w:620,h:300},{x:1640,y:940,n:"Kantine",w:420,h:400}];
+
+// ---------- Hüte (eigene Designs) ----------
+// svg: wird im Figuren-SVG (viewBox 0 -24 100 124) oben drauf gezeichnet; ant: Antenne sichtbar?
+const HATS=[
+{id:"none",n:"Ohne",lv:1,ant:1,svg:""},
+{id:"cap",n:"Kappe",lv:1,svg:'<path d="M22 21Q50-8 78 21Z" fill="#d63a2f"/><path d="M58 18h36q2 7-7 7H56z" fill="#9a241b"/><circle cx="50" cy="6" r="3" fill="#9a241b"/>'},
+{id:"party",n:"Partyhut",lv:2,svg:'<path d="M50-20L33 21H67Z" fill="#a78bfa"/><path d="M43 2h14M38 13h24" stroke="#ffd23f" stroke-width="4"/><circle cx="50" cy="-20" r="5.5" fill="#ff5fa2"/>'},
+{id:"phones",n:"Kopfhörer",lv:3,ant:1,svg:'<path d="M13 42Q13 3 50 3Q87 3 87 42" stroke="#222" stroke-width="7" fill="none"/><rect x="5" y="32" width="15" height="24" rx="6" fill="#46d5e6" stroke="#222" stroke-width="2"/><rect x="80" y="32" width="15" height="24" rx="6" fill="#46d5e6" stroke="#222" stroke-width="2"/>'},
+{id:"glasses",n:"Sonnenbrille",lv:4,ant:1,svg:'<path d="M25 37h22v9q0 8-11 8t-11-8zM53 37h22v9q0 8-11 8t-11-8z" fill="#111"/><path d="M47 40h6" stroke="#111" stroke-width="3"/><path d="M29 40l5 0" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>'},
+{id:"chef",n:"Kochmütze",lv:5,svg:'<rect x="31" y="5" width="38" height="16" rx="2" fill="#eee"/><circle cx="36" cy="0" r="12" fill="#fff"/><circle cx="50" cy="-7" r="14" fill="#fff"/><circle cx="64" cy="0" r="12" fill="#fff"/>'},
+{id:"flower",n:"Blume",lv:6,svg:'<path d="M50 19V0" stroke="#3e8e5c" stroke-width="4"/><g fill="#ff5fa2"><circle cx="50" cy="-15" r="7"/><circle cx="59" cy="-8" r="7"/><circle cx="55" cy="2" r="7"/><circle cx="45" cy="2" r="7"/><circle cx="41" cy="-8" r="7"/></g><circle cx="50" cy="-6" r="5" fill="#ffd23f"/>'},
+{id:"tophat",n:"Zylinder",lv:7,svg:'<rect x="28" y="13" width="44" height="8" rx="3" fill="#111"/><rect x="35" y="-19" width="30" height="34" rx="2" fill="#1c1c1c"/><rect x="35" y="5" width="30" height="6" fill="#c0392b"/>'},
+{id:"grad",n:"Doktorhut",lv:8,svg:'<rect x="37" y="7" width="26" height="14" fill="#1c1c1c"/><path d="M18 5L50-8L82 5L50 18Z" fill="#111"/><path d="M50 5L77 11v15" stroke="#ffd23f" stroke-width="3" fill="none"/><circle cx="77" cy="27" r="3" fill="#ffd23f"/>'},
+{id:"viking",n:"Wikingerhelm",lv:9,svg:'<path d="M25 9Q10 5 7-14Q20-1 31 1Z M75 9Q90 5 93-14Q80-1 69 1Z" fill="#f4efe0"/><path d="M24 22Q24-5 50-5Q76-5 76 22Z" fill="#9aa3b2"/><rect x="24" y="16" width="52" height="7" fill="#7a5a3a"/>'},
+{id:"crown",n:"Krone",lv:10,svg:'<path d="M28 21V-2L39 10L50-9L61 10L72-2V21Z" fill="#ffd23f" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="10" r="4" fill="#ff4b3e"/><circle cx="36" cy="15" r="2.5" fill="#46d5e6"/><circle cx="64" cy="15" r="2.5" fill="#46d5e6"/>'},
+{id:"horns",n:"Hörner",lv:12,ant:1,svg:'<path d="M28 22Q16 4 25-10Q29 7 39 18Z M72 22Q84 4 75-10Q71 7 61 18Z" fill="#d62828"/>'},
+{id:"helmet",n:"Feuerwehrhelm",ach:"fire",svg:'<path d="M20 24Q20-5 50-5Q80-5 80 24Z" fill="#d62828"/><path d="M12 24h76" stroke="#a81d1d" stroke-width="7" stroke-linecap="round"/><rect x="43" y="-1" width="14" height="15" rx="2" fill="#ffd23f"/>'},
+{id:"halo",n:"Heiligenschein",ach:"guard",ant:1,svg:'<ellipse cx="50" cy="-8" rx="24" ry="7" fill="none" stroke="#ffe680" stroke-width="5"/>'},
+{id:"band",n:"Stirnband",ach:"vet",ant:1,svg:'<rect x="7" y="22" width="86" height="8" rx="3" fill="#ff4b3e"/><path d="M92 26l9-7v14z" fill="#ff4b3e"/>'}];
+
+// ---------- Erfolge ----------
+const ACH=[{id:"first",n:"Erste Schulstunde",d:"Spiel dein erstes Spiel"},{id:"win",n:"Klassenbester",d:"Gewinne ein Spiel"},
+{id:"alltasks",n:"Fleißig",d:"Erledige alle deine Aufgaben in einer Runde"},{id:"flawless",n:"Fehlerfrei",d:"Mindestens 6 richtige und keine falsche Antwort in einer Runde"},
+{id:"sniff",n:"Spürnase",d:"Stimme für einen Impostor"},{id:"sneaky",n:"Unentdeckt",d:"Gewinne als Impostor"},
+{id:"fire",n:"Feuerwehr",d:"Stoppe einen Feueralarm",hat:"helmet"},{id:"vent",n:"Schachtratte",d:"Benutze 3 Lüftungsschächte in einem Spiel"},
+{id:"bell",n:"Glöckner",d:"Läute die Schulglocke"},{id:"genius",n:"Stilmittel-Genie",d:"100 richtige Antworten insgesamt"},
+{id:"vet",n:"Stammgast",d:"Spiele 10 Spiele",hat:"band"},{id:"guard",n:"Schutzengel",d:"Beschütze jemanden erfolgreich als Lehrer",hat:"halo"}];
+// XP bis zum nächsten Level
+const xpNeed=l=>100+25*(l-1);
+function levelOf(xp){let l=1;while(xp>=xpNeed(l)){xp-=xpNeed(l);l++}return{l,rest:xp,need:xpNeed(l)}}
+const ROLES2={det:{n:"Detektiv",d:"Du siehst die frischen Fußspuren aller Spieler.",c:"#46d5e6"},tea:{n:"Lehrer",d:"Einmal pro Runde kannst du jemanden beschützen.",c:"#7cdb6b"}};
