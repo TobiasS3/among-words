@@ -9,7 +9,7 @@ function roleReveal(){const imp=ME.role==='imp',n=SN.set.imp,r2=ME.role2?ROLES2[
  <div class="lineup">${show.map((p,i)=>`<span style="animation-delay:${.25+i*.08}s" class="${p[0]===ME.id?'me':''}">${blobSVG(COLORS[p[2]],imp?'sus':'',p[0]===ME.id?96:70,p[9])}<small>${esc(p[1])}</small></span>`).join('')}</div>
  <p class="cin-text">${imp?(ME.team.length?'Ihr seid ein Team. ':'')+'Schalte die Crew aus, sabotiere und kriech durch die Lüftungsschächte – aber lass dich nicht erwischen!':`Erledige deine Stilmittel-Aufgaben und finde ${n>1?'die '+n+' Impostors':'den Impostor'}!`}</p>
  ${r2?`<p class="cin-role" style="--c:${r2.c}">★ Du bist <b>${esc(r2.n)}</b>: ${esc(r2.d)}</p>`:''}</div>`,4600);
- setTimeout(()=>{imp?sfx.evil():sfx.crew()},200);buzz(imp?[80,60,80]:40)}
+ setTimeout(sfx.reveal,200);buzz(60)} // gleicher Ton und gleiche Vibration für alle Rollen – sonst hört man, wer Impostor ist
 
 // Ausgeschaltet-Animation (Opfer)
 function killAnim(by,bh){const mp=meP(),mc=mp?mp[2]:0,mh=mp?mp[9]:'';

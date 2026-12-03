@@ -6,7 +6,7 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.ra
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Figuren (eigene Sprechblasen-Wesen mit Hüten) ---------- */
-function blobSVG(c,mood,size,hat){mood=mood||'';const H=HATS.find(x=>x.id===hat)||HATS[0];const sz=size?` width="${size}" height="${Math.round(size*1.24)}"`:'';
+function blobSVG(c,mood,size,hat,noShadow){mood=mood||'';const H=HATS.find(x=>x.id===hat)||HATS[0];const sz=size?` width="${size}" height="${Math.round(size*1.24)}"`:'';
 const eyes=mood==='x'?'<path d="M32 40l12 12M44 40L32 52M56 40l12 12M68 40L56 52" stroke="#111" stroke-width="5" stroke-linecap="round"/>':
 mood==='sus'?`<ellipse cx="38" cy="46" rx="8" ry="9" fill="#fff"/><ellipse cx="62" cy="46" rx="8" ry="9" fill="#fff"/><circle cx="42" cy="48" r="4" fill="#111"/><circle cx="66" cy="48" r="4" fill="#111"/><path d="M29 40h18M53 40h18" stroke="${c}" stroke-width="8"/><path d="M29 43l18-3M71 43l-18-3" stroke="#111" stroke-width="3" stroke-linecap="round"/>`:
 mood==='wow'?'<ellipse cx="38" cy="45" rx="9" ry="11" fill="#fff"/><ellipse cx="62" cy="45" rx="9" ry="11" fill="#fff"/><circle cx="38" cy="45" r="3.5" fill="#111"/><circle cx="62" cy="45" r="3.5" fill="#111"/>':
@@ -14,10 +14,10 @@ mood==='wow'?'<ellipse cx="38" cy="45" rx="9" ry="11" fill="#fff"/><ellipse cx="
 const mouth=mood==='x'?'<path d="M42 66q8-6 16 0" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>':mood==='sus'?'<path d="M43 64h14" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>':mood==='wow'?'<ellipse cx="50" cy="65" rx="6" ry="7" fill="#111"/>':'<path d="M42 62q8 7 16 0" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
 const P='M18 18H82A12 12 0 0 1 94 30V66A12 12 0 0 1 82 78H44L26 91L30 78H18A12 12 0 0 1 6 66V30A12 12 0 0 1 18 18Z';
 const ant=H.ant||!H.svg?`<path d="M50 18V8" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="6" r="4.5" fill="#ffd23f"/>`:'';
-return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -24 100 124"${sz} aria-hidden="true"><defs><linearGradient id="awsh" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs><ellipse cx="50" cy="96" rx="28" ry="4" fill="#000" opacity=".3"/>${ant}<path d="${P}" fill="${c}"/><path d="${P}" fill="url(#awsh)"/><path d="M16 26q2-4 8-4h22" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/>${eyes}${mouth}${H.svg}</svg>`}
+return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -24 100 124"${sz} aria-hidden="true"><defs><linearGradient id="awsh" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs>${noShadow?'':'<ellipse cx="50" cy="96" rx="28" ry="4" fill="#000" opacity=".3"/>'}${ant}<path d="${P}" fill="${c}"/><path d="${P}" fill="url(#awsh)"/><path d="M16 26q2-4 8-4h22" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/>${eyes}${mouth}${H.svg}</svg>`}
 const blob=(ci,mood,size,cls,hat)=>`<span class="${cls||''}">${blobSVG(typeof ci==='number'?COLORS[ci]:ci,mood,size||48,hat)}</span>`;
 const IMG={};
-function blobImg(ci,mood,hat){const k=ci+'|'+(mood||'')+'|'+(hat||'');if(!IMG[k]){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(blobSVG(COLORS[ci],mood,200,hat));IMG[k]=im}return IMG[k]}
+function blobImg(ci,mood,hat){const k=ci+'|'+(mood||'')+'|'+(hat||'');if(!IMG[k]){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(blobSVG(COLORS[ci],mood,200,hat,true));IMG[k]=im}return IMG[k]}
 
 /* ---------- Zustand ---------- */
 let ME={id:null,role:null,role2:null,team:[],tasks:[],done:[],kcdUntil:0,scdUntil:0,dcdUntil:0,bells:0,vent:null,prot:0};
@@ -176,7 +176,7 @@ function visR(){const base=[0,260,330,420][SN.set.vis||2];if(ME.role==='imp')ret
 function posOf(id){if(id===ME.id)return my;return others[id]||{x:-999,y:-999}}
 function rrect(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
 function drawChar(g,ci,x,y,d,m,t,o){const seed=o.seed||0,ph=t/105+seed,bob=m?Math.abs(Math.sin(ph))*8:Math.sin(t/520+seed)*1.6,sq=m?1+Math.sin(ph*2)*.06:1+Math.sin(t/520+seed)*.02;
- if(!o.ghost){g.fillStyle='rgba(0,0,0,.32)';g.beginPath();g.ellipse(x,y+3,26-bob,8-bob/4,0,0,7);g.fill()}
+ if(!o.ghost){const k=1-bob/40;g.fillStyle=`rgba(0,0,0,${.3*k})`;g.beginPath();g.ellipse(x,y+5,24*k,7*k,0,0,7);g.fill()}
  if(o.shield){g.strokeStyle='rgba(124,219,107,.6)';g.lineWidth=3;g.beginPath();g.ellipse(x,y-36,50,56,0,0,7);g.stroke()}
  const im=blobImg(ci,o.mood||'',o.hat);g.save();g.globalAlpha=o.ghost?.5:1;g.translate(x,y-bob-(o.ghost?10+Math.sin(t/300+seed)*5:0));if(d<0)g.scale(-1,1);g.scale(1/sq,sq);if(im.complete)g.drawImage(im,-44,-101,88,109);g.restore();
  const ty=y-bob-126;g.font='700 14px Inter, sans-serif';const label=o.name,w=g.measureText(label).width+16+(o.lv?22:0);g.globalAlpha=o.ghost?.55:1;g.fillStyle='rgba(8,10,16,.66)';rrect(g,x-w/2,ty-11,w,22,11);g.fill();
@@ -305,10 +305,11 @@ function hud(){if(!SN||SN.ph!=='play')return;const t=Date.now(),a=alive(),imp=ME
  if(SN.sab&&SN.sab.k==='fire'&&SN.sab.left<10000)A.loop('fire',sfx.alarm,600);
  if(hudTasks.sig!==(wifi?'w':'')+ME.done.join()+ME.tasks.join()+ME.role)hudTasks()}
 function hudTasks(){if(!SN)return;const wifi=SN.sab&&SN.sab.k==='wifi',imp=ME.role==='imp';hudTasks.sig=(wifi?'w':'')+ME.done.join()+ME.tasks.join()+ME.role;
- $('tlTitle').textContent=imp?'Tarn-Aufgaben':'Deine Aufgaben';
+ $('tlTitle').textContent=(imp?'Tarn-Aufgaben':'Aufgaben')+(ME.tasks.length&&!imp?` ${ME.done.length}/${ME.tasks.length}`:'');
  const r2=ME.role2?`<li style="color:${ROLES2[ME.role2].c}">★ ${esc(ROLES2[ME.role2].n)}: ${esc(ROLES2[ME.role2].d)}</li>`:'';
  $('taskList').innerHTML=r2+(wifi?'<li>⚠ WLAN weg – Liste nicht verfügbar</li>':ME.tasks.map(id=>{const s=MAP.stations.find(q=>q.id===id);return`<li class="${ME.done.includes(id)?'ok':''}"><b>${esc(roomName(s.r))}</b> · ${esc(TASKNAMES[s.k])}</li>`}).join(''))+(imp?'<li style="color:#ff6b5e">Du bist Impostor – tu nur so!</li>':'')}
-$('tlTitle').parentElement.onclick=()=>$('taskBox').classList.toggle('closed');
+const tbSet=c=>{$('taskBox').classList.toggle('closed',c);store.set('tbc',c)};tbSet(store.get('tbc',false));
+$('tlTitle').parentElement.onclick=()=>{sfx.click();tbSet(!$('taskBox').classList.contains('closed'))};
 function ventBar(){const b=$('ventBar');if(!ME.vent||!SN||SN.ph!=='play'){b.classList.add('hide');return}const v=MAP.vents.find(q=>q.id===ME.vent);
  b.classList.remove('hide');b.innerHTML=`<small>Im Schacht · ${esc(roomName(v.r))}</small><div>${v.to.map(id=>{const n=MAP.vents.find(q=>q.id===id);const a=Math.atan2(n.y-v.y,n.x-v.x)*180/Math.PI;return`<button data-v="${id}"><i style="transform:rotate(${a}deg)">➜</i>${esc(roomName(n.r))}</button>`}).join('')}<button class="big" id="vOut">Raus</button></div>`;
  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{sfx.vent();NET.up({t:'vent',a:'go',v:+x.dataset.v})});$('vOut').onclick=()=>{sfx.vent();NET.up({t:'vent',a:'out'})}}
