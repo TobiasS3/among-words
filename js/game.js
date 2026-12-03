@@ -93,7 +93,7 @@ function showHow(){const d=document.createElement('div');d.className='ov';d.inne
 <button class="big" id="hok">Alles klar!</button></div>`;document.body.append(d);const c=()=>{sfx.click();d.remove()};$('hx').onclick=c;$('hok').onclick=c}
 
 /* ---------- Lobby (begehbar) ---------- */
-const SETS=[['imp','Impostors',[[1,'1'],[2,'2'],[3,'3']]],['kcd','Ausschalt-Abklingzeit',[[15,'15 s'],[25,'25 s'],[35,'35 s'],[45,'45 s']]],
+const SETS=[['imp','Impostors',[[1,'1'],[2,'2'],[3,'3'],[4,'4']]],['kcd','Ausschalt-Abklingzeit',[[15,'15 s'],[25,'25 s'],[35,'35 s'],[45,'45 s']]],
 ['disc','Diskussion',[[0,'aus'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[120,'2 min']]],['vote','Abstimmung',[[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'60 s']]],
 ['tasks','Aufgaben pro Spieler',[[3,'3'],[4,'4'],[5,'5'],[6,'6']]],['lvl','Schwierigkeit',[[1,'Leicht'],[2,'Mittel'],[3,'Schwer']]],
 ['vis','Sicht der Crew',[[1,'klein'],[2,'normal'],[3,'groß']]],['spd','Lauftempo',[[1,'langsam'],[2,'normal'],[3,'schnell']]],
@@ -103,7 +103,7 @@ const SETS=[['imp','Impostors',[[1,'1'],[2,'2'],[3,'3']]],['kcd','Ausschalt-Abkl
 ['confirm','Rolle beim Rauswurf zeigen',[[1,'an'],[0,'aus']]],['anon','Anonyme Abstimmung',[[0,'aus'],[1,'an']]]];
 function lobbyHud(){const s=SN,host=amHost(),n=s.pl.length,need=Math.max(3,s.set.imp*2+1);
  const sig=JSON.stringify([n,need,host,code,s.ph]);if(sig===lobbySig)return;lobbySig=sig;
- $('lbCode').textContent=code;$('lbInfo').textContent=`${n}/12 Spieler`+(n<need?` · noch ${need-n} nötig`:' · bereit!');
+ $('lbCode').textContent=code;$('lbInfo').textContent=`${n}/20 Spieler`+(n<need?` · noch ${need-n} nötig`:' · bereit!');
  const go=$('lbGo');go.classList.toggle('hide',!host);go.disabled=n<need||s.ph==='count';$('lbWait').classList.toggle('hide',host)}
 on('lbCopy',()=>{const link=location.origin+location.pathname+'?code='+code+(NET.mode==='local'?'&local':NET.mode==='peer'?'&p2p':'');try{navigator.clipboard.writeText(link).then(()=>toast('Link kopiert! Schick ihn deinen Mitspielern.'),()=>toast(link,6000))}catch(e){toast(link,6000)}});
 on('lbLook',()=>openWardrobe(true));on('lbSet',openSettings);on('lbRank',()=>openRank());on('lbLeave',leave);on('lbGo',()=>NET.up({t:'start'}));
@@ -118,20 +118,21 @@ function leave(){NET.close();location.href=location.pathname+(NET.mode==='local'
 function onMsg(m){if(!m)return;switch(m.t){
 case'welcome':ME.id=m.id;NET.gotWelcome=true;break;
 case'deny':NET.close();showMenu(m.why);break;
-case'me':ME.role=m.role;ME.role2=m.role2;ME.team=m.team;ME.tasks=m.tasks;ME.done=m.done;ME.kcdUntil=Date.now()+m.kcd;ME.scdUntil=Date.now()+m.scd;ME.dcdUntil=Date.now()+m.dcd;ME.bells=m.bells;ME.vent=m.vent;ME.prot=m.prot;ventBar();hudTasks();break;
+case'me':ME.role=m.role;ME.role2=m.role2;ME.team=m.team;ME.tasks=m.tasks;ME.done=m.done;ME.kcdUntil=Date.now()+m.kcd;ME.scdUntil=Date.now()+m.scd;ME.dcdUntil=Date.now()+m.dcd;ME.bells=m.bells;ME.kcdUsed=m.kcdUsed;ME.vent=m.vent;ME.prot=m.prot;ventBar();hudTasks();break;
 case'tp':my.x=m.x;my.y=m.y;cam.x=m.x;cam.y=m.y-30;break;
 case's':onSnap(m);break;
 case'ev':onEv(m);break}}
 
-function onSnap(s){const prev=SN?SN.ph:null;SN=s;
- const tn=performance.now();for(const p of s.pl){let o=others[p[0]];if(!o)o=others[p[0]]={x:p[3],y:p[4],d:p[5],m:p[6],buf:[]};const last=o.buf[o.buf.length-1];
+function onSnap(s){const prev=SN?SN.ph:null,jump=!SN||prev!==s.ph;SN=s;
+ const tn=performance.now();for(const p of s.pl){let o=others[p[0]];if(!o)o=others[p[0]]={x:p[3],y:p[4],d:p[5],m:p[6],buf:[]};if(jump){o.buf=[];o.x=p[3];o.y=p[4]}const last=o.buf[o.buf.length-1];
   if(last&&Math.hypot(last.x-p[3],last.y-p[4])>350){o.buf=[];o.x=p[3];o.y=p[4]}o.buf.push({t:tn,x:p[3],y:p[4]});if(o.buf.length>12)o.buf.shift();o.d=p[5];o.m=p[6]}
  if(s.ph==='lobby'||s.ph==='count'){if(!ME.id||!code)return;if(PH!=='lobby'){closeAll();setScreen('lobby');lobbySig='';resize()}lobbyHud();countUI(s);return}
  countUI(s);
  if(s.ph==='play'&&PH!=='play')startGame();
  if(s.ph==='meeting'){if(Date.now()>=mtShowAt)meetingUI()}else if($('mtov'))$('mtov').remove();
- if(s.ph==='end'&&!$('endov'))endUI();
- if(s.ph==='eject'&&!$('ejov'))ejectUI()}
+ if(s.ph==='end'&&endShown!==s.gid){endShown=s.gid;endUI()}
+ if(s.ph==='eject'&&ejShown!==s.gid+'-'+s.mid){ejShown=s.gid+'-'+s.mid;ejectUI()}}
+let endShown=-1,ejShown='';
 
 function onEv(e){switch(e.k){
 case'join':if(PH==='lobby')sfx.join();break;
@@ -257,7 +258,7 @@ function update(dt){if(!SN||!(SN.ph==='play'||inLobby()))return;let ix=input.x,i
  if(my.m&&!ghost){stepT-=dt;if(stepT<=0){sfx.step();stepT=.3;fx.push({k:'dust',x:my.x+(Math.random()-.5)*16,y:my.y+2,vx:-ix*.3,vy:-.2,r:5,l:.5,c:'rgba(220,220,220,.35)'})}}
  const f=Math.min(1,dt*9);cam.x+=(my.x-cam.x)*f;cam.y+=(my.y-30-cam.y)*f;
  const now=performance.now(),k=Math.round(my.x)+','+Math.round(my.y)+','+my.d+','+my.m;
- if(!ME.vent&&now-lastSend>NET.rate()&&(k!==lastSent||now-lastSend>800)){NET.up({t:'pos',x:my.x,y:my.y,d:my.d,m:my.m});lastSend=now;lastSent=k}
+ if(!ME.vent&&now-lastSend>NET.rate()*(SN.pl.length>10?1.6:1)&&(k!==lastSent||now-lastSend>800)){NET.up({t:'pos',x:my.x,y:my.y,d:my.d,m:my.m});lastSend=now;lastSent=k}
  const rt=now-NET.rate()*1.7;for(const id in others){if(id===ME.id)continue;interp(others[id],rt)}
  // Fußspuren sammeln (Detektiv)
  if(ME.role2==='det'&&SN.ph==='play'){fpT-=dt;if(fpT<=0){fpT=.18;for(const p of SN.pl){if(p[0]===ME.id||!p[7]||p[11])continue;const o=others[p[0]];if(!o)continue;const L=o.lf;if(!L||Math.hypot(L.x-o.x,L.y-o.y)>22){const a=L?Math.atan2(o.y-L.y,o.x-L.x):0;o.lf={x:o.x,y:o.y,s:L?-L.s:1};fp.push({x:o.x,y:o.y+2,a,s:o.lf.s,c:p[2],t:now})}}if(fp.length>400)fp.splice(0,fp.length-400)}}}
@@ -298,7 +299,7 @@ function hud(){if(!SN||SN.ph!=='play')return;const t=Date.now(),a=alive(),imp=ME
  $('bRep').disabled=!near.body;$('bRep').classList.toggle('hide',!a||!!ME.vent);$('bRep').classList.toggle('ready',!!near.body);
  const pb=$('bProt');pb.classList.toggle('hide',!(a&&ME.role2==='tea'&&ME.prot));pb.disabled=!near.prot;pb.classList.toggle('ready',!!near.prot);
  const kb=$('bKill'),sb=$('bSab');kb.classList.toggle('hide',!(imp&&a)||!!ME.vent);sb.classList.toggle('hide',!(imp&&a&&SN.set.sab));
- kb.disabled=!near.killAny||kcd>0;kb.classList.toggle('ready',!!near.kill);kb.querySelector('.cd').textContent=kcd>0?kcd:'';kb.querySelector('.cd').classList.toggle('hide',kcd<=0);
+ kb.disabled=kcd>0?!!ME.kcdUsed:!near.killAny;kb.classList.toggle('canreset',kcd>0&&!ME.kcdUsed);kb.classList.toggle('ready',!!near.kill);kb.querySelector('.cd').textContent=kcd>0?kcd:'';kb.querySelector('.cd').classList.toggle('hide',kcd<=0);
  const dcd=Math.ceil((ME.dcdUntil-t)/1000),sabReady=!SN.sab&&scd<=0;sb.disabled=!sabReady&&dcd>0;sb.querySelector('.cd').textContent=!sabReady&&dcd>0?Math.min(scd>0?scd:dcd,dcd):'';sb.querySelector('.cd').classList.toggle('hide',sabReady||dcd<=0);
  const at=$('aliveTag');if(ME.role2==='elec'){const al=SN.pl.filter(p=>p[7]&&p[8]).length,tot=SN.pl.filter(p=>p[8]||!p[7]).length;at.classList.remove('hide');if(at.dataset.n!=al){if(at.dataset.n)at.classList.remove('blip'),void at.offsetWidth,at.classList.add('blip');at.dataset.n=al}at.innerHTML=`<i></i><b>${al}</b> von ${tot} leben`}else at.classList.add('hide');
  $('taskBar').firstElementChild.style.width=(wifi?0:SN.pr*100)+'%';$('prT').textContent=wifi?'??? %':Math.round(SN.pr*100)+' %';
@@ -319,7 +320,8 @@ function ventBar(){const b=$('ventBar');if(!ME.vent||!SN||SN.ph!=='play'){b.clas
 on('bUse',()=>{if(modal)return;if(near.fix)openFix(near.fix);else if(near.task)openTask(near.task);else if(near.sec)openCams();else if(near.vent){sfx.vent();NET.up({t:'vent',a:'in',v:near.vent.id})}else if(near.bell){NET.up({t:'bell'})}});
 on('bRep',()=>{if(near.body)NET.up({t:'report',b:near.body[0]})});
 on('bProt',()=>{if(near.prot){NET.up({t:'protect',v:near.prot});sfx.shield()}});
-on('bKill',()=>{if(modal)return;const t=Date.now();if(ME.kcdUntil>t){toast('Noch '+Math.ceil((ME.kcdUntil-t)/1000)+' s warten.');return}const v=near.killAny;if(!v){toast('Niemand in Reichweite.');return}
+on('bKill',()=>{if(modal)return;const t=Date.now();if(ME.kcdUntil>t){const s=Math.ceil((ME.kcdUntil-t)/1000);if(ME.kcdUsed){toast('Noch '+s+' s warten.');return}
+  miniQuiz('Abklingzeit: noch '+s+' s','Richtig = sofort wieder bereit, falsch = 5 s länger',ok=>{NET.up({t:'kcdreset',ok:ok?1:0});toast(ok?'Abklingzeit zurückgesetzt!':'Falsch – 5 Sekunden extra.')});return}const v=near.killAny;if(!v){toast('Niemand in Reichweite.');return}
  if(SN.set.killq)miniQuiz('Ausschalten','Richtig antworten, dann wird ausgeschaltet!',ok=>{if(ok)NET.up({t:'kill',v});else{NET.up({t:'killfail'});toast('Falsch! Abklingzeit läuft.')}});else NET.up({t:'kill',v})});
 on('bSab',()=>{if(modal)return;const t=Date.now(),scd=Math.ceil((ME.scdUntil-t)/1000),dcd=Math.ceil((ME.dcdUntil-t)/1000),sabOk=!SN.sab&&scd<=0;
  const rooms=MAP.rooms.filter(r=>MAP.doors.some(d=>d.x<r.x+r.w&&d.x+d.w>r.x&&d.y<r.y+r.h&&d.y+d.h>r.y));
@@ -348,19 +350,25 @@ function showMap(){if(modal)return;closeModal();const d=document.createElement('
 
 /* ---------- Aufgaben-Rahmen ---------- */
 function openBox(head,sub,html){closeModal();const d=document.createElement('div');d.className='ov';d.id='modal';
- d.innerHTML=`<div class="box"><div class="head"><div><small>${esc(head)}</small><h2 style="margin:2px 0 0">${esc(sub)}</h2></div><button class="x" id="mx" aria-label="Schließen">×</button></div><div id="mb">${html||''}</div></div>`;
- document.body.append(d);modal={el:d};$('mx').onclick=()=>{sfx.click();closeModal()};return d}
+ d.innerHTML=`<div class="box"><div class="head"><div><small>${esc(head)}</small><h2 style="margin:2px 0 0">${esc(sub)}</h2></div><div class="hbx"><button class="tipb hide" id="tipb">Tipp</button><button class="x" id="mx" aria-label="Schließen">×</button></div></div><div class="hintbar hide" id="hintBar"></div><div id="mb">${html||''}</div></div>`;
+ document.body.append(d);modal={el:d};$('mx').onclick=()=>{sfx.click();closeModal()};
+ $('tipb').onclick=()=>{if(!modal||!modal.hint)return;const t=modal.hint();if(!t)return;sfx.tip();const hb=$('hintBar');hb.innerHTML='<b>Tipp:</b> '+t;hb.classList.remove('hide');hb.classList.remove('pop');void hb.offsetWidth;hb.classList.add('pop');if(!modal.hintMulti)$('tipb').disabled=true};return d}
+// Tipp für die aktuelle Aufgabe setzen (fn liefert HTML-Text; multi = mehrfach drückbar)
+function setHint(fn,multi){if(!modal)return;modal.hint=fn;modal.hintMulti=!!multi;const b=$('tipb'),hb=$('hintBar');if(!b)return;b.classList.toggle('hide',!fn);b.disabled=false;if(hb)hb.classList.add('hide')}
 function closeModal(){if(modal){const m=modal;modal=null;clearInterval(m.iv);m.onclose&&m.onclose();m.el.remove()}}
 const pool=()=>Object.keys(SM).filter(k=>SM[k].l<=(SN?SN.set.lvl:1));
 const art=n=>({Metapher:'eine',Vergleich:'einen',Personifikation:'eine',Anapher:'eine',Alliteration:'eine',Hyperbel:'eine',Ironie:'',"Rhetorische Frage":'eine',"Ausruf (Exclamatio)":'einen',Klimax:'eine',Akkumulation:'eine',Ellipse:'eine',Epipher:'eine',Litotes:'eine',Euphemismus:'einen',Antithese:'eine',Oxymoron:'ein',Parallelismus:'einen',"Satzabbruch (Aposiopese)":'einen',Antiklimax:'eine',Chiasmus:'einen',Pleonasmus:'einen',Tautologie:'eine'}[n]||'');
 function mark(ok,name){if(ok){stats.r++;sfx.right()}else{stats.w++;sfx.wrong();buzz(60);if(name&&SM[name]&&!stats.mist.includes(name))stats.mist.push(name)}}
 function mcQ(kind){const P=pool(),name=pick(P),d=SM[name];
- if(kind==='def')return{q:`Welches Stilmittel passt zu dieser Beschreibung?<br><i>${esc(d.d)}</i>`,opts:shuf([name,...shuf(P.filter(x=>x!==name)).slice(0,3)]),ans:name,name};
- if(kind==='wirkung'){const ws=[...new Set(Object.values(SM).map(x=>x.w))].filter(w=>w!==d.w);return{q:`Welche Wirkung hat ${art(name)} <i>${esc(name)}</i> meistens?`,opts:shuf([d.w,...shuf(ws).slice(0,3)]),ans:d.w,name}}
- if(kind==='group'){const gs=[...new Set(Object.values(SM).map(x=>x.c))].filter(c=>c!==d.c);return{q:`Zu welcher Gruppe gehört <i>${esc(name)}</i>?`,opts:shuf([d.c,...shuf(gs).slice(0,3)]),ans:d.c,name}}
+ if(kind==='def')return{kind:'def',q:`Welches Stilmittel passt zu dieser Beschreibung?<br><i>${esc(d.d)}</i>`,opts:shuf([name,...shuf(P.filter(x=>x!==name)).slice(0,3)]),ans:name,name};
+ if(kind==='wirkung'){const ws=[...new Set(Object.values(SM).map(x=>x.w))].filter(w=>w!==d.w);return{kind:'wirkung',q:`Welche Wirkung hat ${art(name)} <i>${esc(name)}</i> meistens?`,opts:shuf([d.w,...shuf(ws).slice(0,3)]),ans:d.w,name}}
+ if(kind==='group'){const gs=[...new Set(Object.values(SM).map(x=>x.c))].filter(c=>c!==d.c);return{kind:'group',q:`Zu welcher Gruppe gehört <i>${esc(name)}</i>?`,opts:shuf([d.c,...shuf(gs).slice(0,3)]),ans:d.c,name}}
  const same=P.filter(x=>x!==name&&SM[x].c===d.c),rest=shuf(P.filter(x=>x!==name&&!same.includes(x)));
- return{q:`Welches Stilmittel steckt da drin?<br><i>„${esc(pick(d.ex))}“</i>`,opts:shuf([name,...shuf(same).slice(0,1),...rest].slice(0,4)),ans:name,name}}
+ return{kind:'ex',q:`Welches Stilmittel steckt da drin?<br><i>„${esc(pick(d.ex))}“</i>`,opts:shuf([name,...shuf(same).slice(0,1),...rest].slice(0,4)),ans:name,name}}
 function renderMC(box,Q,done){box.innerHTML=`<p class="q">${Q.q}</p><div class="opts">${Q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+ const d=SM[Q.name];setHint(()=>{const wrong=[...box.querySelectorAll('[data-i]')].filter(b=>Q.opts[+b.dataset.i]!==Q.ans&&!b.disabled);const w=pick(wrong);if(w){w.disabled=true;w.classList.add('struck')}
+  const tx=Q.kind==='def'?`So klingt es: „${esc(pick(d.ex))}“`:Q.kind==='wirkung'?`Es gehört zur Gruppe „${esc(d.c)}“. ${esc(d.d)}`:Q.kind==='group'?esc(d.d):`Achte auf das Muster: ${esc(d.t)}`;
+  return tx+(w?' <span class="mut">(Eine falsche Antwort ist weg.)</span>':'')});
  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=Q.opts[+b.dataset.i],ok=o===Q.ans;mark(ok,Q.name);box.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add(ok?'right':'wrong');
   if(!ok)box.querySelectorAll('[data-i]').forEach(x=>{if(Q.opts[+x.dataset.i]===Q.ans)x.classList.add('right')});setTimeout(()=>done(ok),ok?550:1400)})}
 function finishTask(s){if(!modal)return;sfx.done();buzz([40,40,80]);NET.up({t:'task',s:s.id});NET.up({t:'stat',r:stats.r,w:stats.w});

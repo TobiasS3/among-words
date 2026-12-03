@@ -27,8 +27,8 @@ Tautologie:{l:3,c:"Doppelt gemoppelt",d:"Zwei gleichbedeutende Wörter derselben
 };
 
 const LV=["","Leicht","Mittel","Schwer"];
-const COLORS=["#46d5e6","#ff8a3d","#ffd23f","#7cdb6b","#ff5fa2","#a78bfa","#3d8bff","#2ec4a6","#c0794f","#e0a8ff","#b4e04a","#f2f2f2"];
-const COLOR_NAMES=["Türkis","Orange","Gelb","Grün","Pink","Lila","Blau","Mint","Braun","Flieder","Limette","Weiß"];
+const COLORS=["#46d5e6","#ff8a3d","#ffd23f","#7cdb6b","#ff5fa2","#a78bfa","#3d8bff","#2ec4a6","#c0794f","#e0a8ff","#b4e04a","#f2f2f2","#2d3a8c","#4a4f5c","#8e2c48","#1f7a7a","#ffb38a","#c9a227","#9ad8ff","#6f8f3a"];
+const COLOR_NAMES=["Türkis","Orange","Gelb","Grün","Pink","Lila","Blau","Mint","Braun","Flieder","Limette","Weiß","Marine","Schwarz","Weinrot","Petrol","Pfirsich","Gold","Himmelblau","Oliv"];
 // Klimax-Treppe: Wörter in richtiger Reihenfolge (schwach -> stark)
 const KLIMAX=[["flüstern","sprechen","schreien"],["Tropfen","Regen","Sintflut"],["gut","besser","am besten"],["Hügel","Berg","Gebirge"],["Funke","Feuer","Flächenbrand"],["kichern","lachen","sich kaputtlachen"],["müde","erschöpft","total am Ende"],["Dorf","Stadt","Weltstadt"],["Bach","Fluss","Ozean"],["Sekunde","Stunde","Ewigkeit"],["mögen","lieben","vergöttern"],["Brise","Sturm","Orkan"],["Kratzer","Wunde","Knochenbruch"],["warm","heiß","glühend"]];
 // Verwechslungs-Paare (für die Sortiermaschine) mit Erklärung des Unterschieds
@@ -94,12 +94,14 @@ rooms:[
 {id:"turn",n:"Turnsaal",x:1960,y:740,w:560,h:520,fl:"gym",f:"#c9934f"},
 {id:"kla",n:"Klassenzimmer",x:80,y:1460,w:520,h:360,fl:"wood",f:"#a07a52"},
 {id:"haus",n:"Hausmeister",x:720,y:1460,w:360,h:300,fl:"concrete",f:"#6f7377"},
-{id:"srv",n:"Serverraum",x:1200,y:1460,w:360,h:300,fl:"tile",f:"#3a4656"}],
-halls:[{x:80,y:520,w:2200,h:140,n:"Gang Nord"},{x:80,y:1260,w:2120,h:120,n:"Gang Süd"}],
+{id:"srv",n:"Serverraum",x:1200,y:1460,w:360,h:300,fl:"tile",f:"#3a4656"},
+{id:"elab",n:"Elektroniklabor",x:1680,y:1460,w:400,h:330,fl:"tile",f:"#3c5450"},
+{id:"pruef",n:"Prüfungsraum",x:2180,y:1460,w:380,h:330,fl:"wood",f:"#8f6c48"}],
+halls:[{x:80,y:520,w:2200,h:140,n:"Gang Nord"},{x:80,y:1260,w:2480,h:120,n:"Gang Süd"}],
 doors:[{x:250,y:430,w:140,h:100},{x:870,y:430,w:140,h:100},{x:1450,y:430,w:140,h:100},{x:1990,y:430,w:140,h:100},
 {x:250,y:650,w:140,h:100},{x:930,y:650,w:140,h:100},{x:1570,y:650,w:140,h:100},{x:2090,y:650,w:140,h:100},
 {x:250,y:1110,w:140,h:160},{x:930,y:1170,w:140,h:100},{x:1570,y:1110,w:140,h:160},{x:2020,y:1240,w:140,h:40},
-{x:270,y:1370,w:140,h:100},{x:830,y:1370,w:140,h:100},{x:1310,y:1370,w:140,h:100}],
+{x:270,y:1370,w:140,h:100},{x:830,y:1370,w:140,h:100},{x:1310,y:1370,w:140,h:100},{x:1810,y:1370,w:140,h:100},{x:2400,y:1370,w:140,h:100}],
 obst:[
 {x:150,y:240,w:190,h:36,k:"pcdesk"},{x:150,y:330,w:190,h:36,k:"pcdesk"},
 {x:700,y:250,w:150,h:38,k:"shelf"},{x:1010,y:250,w:170,h:38,k:"shelf"},
@@ -109,12 +111,14 @@ obst:[
 {x:1480,y:880,w:110,h:40,k:"table"},{x:1720,y:880,w:110,h:40,k:"table"},{x:1480,y:990,w:110,h:40,k:"table"},{x:1720,y:990,w:110,h:40,k:"table"},
 {x:150,y:1600,w:290,h:30,k:"desk"},{x:150,y:1690,w:290,h:30,k:"desk"},{x:480,y:1730,w:100,h:44,k:"tdesk"},
 {x:1010,y:1500,w:52,h:110,k:"rack2"},
-{x:1230,y:1580,w:36,h:140,k:"rack"},{x:1290,y:1580,w:36,h:140,k:"rack"}],
+{x:1230,y:1580,w:36,h:140,k:"rack"},{x:1290,y:1580,w:36,h:140,k:"rack"},
+{x:1730,y:1610,w:200,h:44,k:"elbench"},{x:2010,y:1540,w:44,h:130,k:"parts"},
+{x:2215,y:1600,w:54,h:32,k:"exdesk"},{x:2325,y:1600,w:54,h:32,k:"exdesk"},{x:2435,y:1600,w:54,h:32,k:"exdesk"},{x:2215,y:1690,w:54,h:32,k:"exdesk"},{x:2325,y:1690,w:54,h:32,k:"exdesk"},{x:2435,y:1690,w:54,h:32,k:"exdesk"}],
 deco:[
 {x:100,y:150,k:"plant"},{x:600,y:330,k:"sofa"},{x:1180,y:395,k:"plant"},{x:1350,y:380,k:"sofa2"},{x:1700,y:380,k:"plant"},
 {x:2240,y:400,k:"stand"},{x:2120,y:400,k:"stand"},{x:520,y:830,k:"skeleton"},{x:700,y:1100,k:"chairs"},{x:1100,y:1100,k:"chairs"},
 {x:2050,y:1180,k:"mat"},{x:2320,y:1000,k:"ball"},{x:560,y:1500,k:"plant"},{x:740,y:1700,k:"bucket"},{x:1530,y:1740,k:"plant"},
-{x:1290,y:1080,k:"plant"},{x:2250,y:620,k:"plant"},{x:110,y:1300,k:"plant"}],
+{x:1290,y:1080,k:"plant"},{x:2250,y:620,k:"plant"},{x:110,y:1300,k:"plant"},{x:1720,y:1760,k:"robot"},{x:2540,y:1520,k:"plant"}],
 stations:[
 {id:1,x:160,y:170,r:"edv",k:"quiz",n:"Computer"},{id:2,x:470,y:350,r:"edv",k:"gap",n:"Whiteboard"},
 {id:3,x:780,y:160,r:"bib",k:"def",n:"Bücherregal"},{id:4,x:1110,y:360,r:"bib",k:"wires",n:"Karteikasten"},{id:5,x:1110,y:160,r:"bib",k:"rain",n:"Lesecke"},
@@ -125,10 +129,12 @@ stations:[
 {id:13,x:1520,y:810,r:"kan",k:"quiz",n:"Essensausgabe"},{id:14,x:1780,y:1070,r:"kan",k:"allit",n:"Getränkeautomat"},
 {id:15,x:2060,y:830,r:"turn",k:"stairs",n:"Geräteraum"},{id:16,x:2440,y:1180,r:"turn",k:"rain",n:"Basketballkorb"},
 {id:17,x:170,y:1540,r:"kla",k:"gap",n:"Tafel"},{id:18,x:540,y:1660,r:"kla",k:"def",n:"Lehrertisch"},
-{id:19,x:960,y:1690,r:"haus",k:"wires",n:"Werkbank"},{id:20,x:1480,y:1700,r:"srv",k:"sort",n:"Backup-Konsole"}],
+{id:19,x:960,y:1690,r:"haus",k:"wires",n:"Werkbank"},{id:20,x:1480,y:1700,r:"srv",k:"sort",n:"Backup-Konsole"},
+{id:21,x:1760,y:1540,r:"elab",k:"wires",n:"Lötstation"},{id:22,x:1960,y:1740,r:"elab",k:"rain",n:"Oszilloskop"},
+{id:23,x:2240,y:1540,r:"pruef",k:"exam",n:"Prüfungsbogen"},{id:24,x:2480,y:1760,r:"pruef",k:"gap",n:"Lehrerpult"}],
 fix:{light:{x:780,y:1520,r:"haus",n:"Sicherungskasten"},wifi:{x:1460,y:1530,r:"srv",n:"Router"},fire:{x:1680,y:160,r:"dir",n:"Brandmeldezentrale"}},
 bell:{x:1000,y:900},spawn:{x:1000,y:1010}};
-const TASKNAMES={quiz:"Stilmittel erkennen",def:"Definition zuordnen",gap:"Lückensatz",wires:"Kabel verbinden",sort:"Sortiermaschine",rain:"Wörterregen",stairs:"Klimax-Treppe",allit:"Alliterations-Automat"};
+const TASKNAMES={quiz:"Stilmittel erkennen",def:"Definition zuordnen",gap:"Lückensatz",wires:"Kabel verbinden",sort:"Sortiermaschine",rain:"Wörterregen",stairs:"Klimax-Treppe",allit:"Alliterations-Automat",exam:"Prüfung"};
 const SABS={light:{n:"Stromausfall",t:"Licht aus – die Crew sieht fast nichts.",fix:"Sicherungskasten im Hausmeister-Raum"},
 wifi:{n:"WLAN weg",t:"Aufgabenliste, Fortschritt und Pfeile verschwinden.",fix:"Router im Serverraum"},
 fire:{n:"Feueralarm",t:"Wird er nicht rechtzeitig gestoppt, gewinnen die Impostors!",fix:"Brandmeldezentrale in der Direktion"}};
@@ -136,10 +142,11 @@ const roomAt=(x,y)=>{for(const r of MAP.rooms)if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=
 
 // ---------- Lüftungsschächte, Überwachung, Kameras ----------
 MAP.vents=[{id:1,x:500,y:150,r:"edv",to:[2,3]},{id:2,x:180,y:1085,r:"chem",to:[1,3]},{id:3,x:520,y:1520,r:"kla",to:[1,2]},
-{id:4,x:1380,y:330,r:"dir",to:[5,6]},{id:5,x:1800,y:800,r:"kan",to:[4,6]},{id:6,x:1250,y:1515,r:"srv",to:[4,5]},
-{id:7,x:2240,y:150,r:"mus",to:[8,9]},{id:8,x:2470,y:800,r:"turn",to:[7,9]},{id:9,x:920,y:1600,r:"haus",to:[7,8]}];
+{id:4,x:1380,y:330,r:"dir",to:[5,6]},{id:5,x:1800,y:800,r:"kan",to:[4,6]},{id:6,x:1250,y:1515,r:"srv",to:[4,5,10]},
+{id:7,x:2240,y:150,r:"mus",to:[8,9]},{id:8,x:2470,y:800,r:"turn",to:[7,9,11]},{id:9,x:920,y:1600,r:"haus",to:[7,8]},
+{id:10,x:2050,y:1730,r:"elab",to:[6,11]},{id:11,x:2520,y:1640,r:"pruef",to:[8,10]}];
 MAP.sec={x:1540,y:340,r:"dir",n:"Überwachung"};
-MAP.cams=[{x:1180,y:590,n:"Gang Nord",w:620,h:300},{x:1000,y:980,n:"Aula",w:620,h:440},{x:1150,y:1320,n:"Gang Süd",w:620,h:300},{x:1640,y:940,n:"Kantine",w:420,h:400}];
+MAP.cams=[{x:1180,y:590,n:"Gang Nord",w:620,h:300},{x:1000,y:980,n:"Aula",w:620,h:440},{x:1150,y:1320,n:"Gang Süd West",w:620,h:300},{x:2050,y:1320,n:"Gang Süd Ost",w:620,h:300}];
 
 // ---------- Hüte (eigene Designs) ----------
 // svg: wird im Figuren-SVG (viewBox 0 -24 100 124) oben drauf gezeichnet; ant: Antenne sichtbar?

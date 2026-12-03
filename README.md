@@ -1,7 +1,7 @@
 # Among Words
 
 **Ein Impostor versteckt sich zwischen den Wörtern.**
-Among Words ist ein 2D-Multiplayer-Partyspiel zum Stilmittel-Lernen. Gespielt wird in einem Schulgebäude, die Crew tritt gegen den Impostor an. Es läuft im Browser auf Handy, Tablet und PC, ohne App und ohne Anmeldung.
+Among Words ist ein 2D-Multiplayer-Partyspiel für bis zu 20 Spieler zum Stilmittel-Lernen. Gespielt wird in einem Schulgebäude, die Crew tritt gegen den Impostor an. Es läuft im Browser auf Handy, Tablet und PC, ohne App und ohne Anmeldung.
 
 ## Spielen
 
@@ -21,6 +21,8 @@ Among Words ist ein 2D-Multiplayer-Partyspiel zum Stilmittel-Lernen. Gespielt wi
 - **Lehrer:** Kann einmal pro Runde jemanden beschützen.
 - **Ingenieur:** Kann wie der Impostor durch die Lüftungsschächte kriechen.
 - **Elektrotechniker:** Sieht immer, wie viele Spieler noch leben.
+- **Abklingzeit:** Läuft sie noch, kann der Impostor einmal eine schnelle Aufgabe lösen. Richtig = sofort wieder bereit, falsch = 5 s länger.
+- **Tipps:** Jede Aufgabe hat einen Tipp-Knopf (außer der Prüfung).
 - **Überwachung:** In der Direktion sieht man vier Kameras live. Solange jemand zuschaut, blinken sie rot.
 - **Melden & Glocke:** Wer eine ausgeschaltete Figur findet, meldet sie. Mit der Schulglocke in der Aula ruft man ein Notfall-Meeting ein.
 - **Meeting:** Erst wird diskutiert, dann abgestimmt. Wer die meisten Stimmen hat, fliegt raus.
@@ -42,6 +44,7 @@ Der Fortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 - **Alliterations-Automat:** Bau aus Wortkacheln eine Alliteration.
 - **Lückensatz:** Ergänze das Wort, das den Satz zum Stilmittel macht.
 - **Stilmittel erkennen** und **Definition zuordnen**
+- **Prüfung** (Prüfungsraum): 4 Fragen in 45 s, mit Note von „Sehr gut“ bis „Nicht genügend“**
 
 ### Sabotagen
 - **Stromausfall:** Die Crew sieht kaum noch etwas. Reparieren am Sicherungskasten (Hausmeister).
