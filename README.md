@@ -36,7 +36,7 @@ Among Words ist ein 2D-Multiplayer-Partyspiel für bis zu 20 Spieler zum Stilmit
 - **Rangliste:** Über alle Runden einer Lobby hinweg.
 Der Fortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 
-### Aufgaben (17 Mini-Spiele, 24 Stationen)
+### Aufgaben (19 Mini-Spiele, 24 Stationen)
 Alle 30 Stilmittel aus dem Unterricht sind drin, mit eigenen Beispielen. Auf „Leicht“ kommen 12 vor, auf „Mittel“ 23, auf „Schwer“ alle 30.
 
 - **Kabel verbinden:** Zieh Kabel vom Stilmittel zum passenden Beispiel.
@@ -53,7 +53,9 @@ Alle 30 Stilmittel aus dem Unterricht sind drin, mit eigenen Beispielen. Auf „
 - **Satz-Puzzle:** Bau ein Beispiel Wort für Wort in der richtigen Reihenfolge zusammen.
 - **Gruppen sortieren:** Ordne Stilmittel ihrer Gruppe zu (Bildliche Sprache, Satzbau …).
 - **Stilmittel-Marathon** (lang): 6 Fragen hintereinander, mindestens 5 richtig.
-- **Selber schreiben:** Schreib selbst einen Satz mit dem Stilmittel, das Spiel prüft das Muster.
+- **Merken & Aufklappen:** 4 Beispiele kurz anschauen, dann klappen sie zu – wo war welches Stilmittel?
+- **Beispiele zuordnen:** Beispiel-Karten in die richtige Stilmittel-Box ziehen.
+- **Wisch-Check:** Stimmt das Etikett zum Beispiel? Karte nach rechts oder links wischen, 6 Stück.
 - **Prüfung** (Prüfungsraum): 4 Fragen in 45 s, mit Note von „Sehr gut“ bis „Nicht genügend“**
 
 ### Sabotagen
@@ -87,7 +89,7 @@ js/art.js         Grafik der Schule + Kollision
 js/progress.js    XP, Level, Hüte, Erfolge
 js/game.js        Client: Menü, Lobby, Kamera, Sicht, Steuerung, HUD, Meetings
 js/fx.js          Zwischensequenzen, Countdown, Level-Up, Überwachungskameras
-js/tasks.js       Die 17 Aufgaben-Minispiele
+js/tasks.js       Die 19 Aufgaben-Minispiele
 ```
 
 ### Online stellen (GitHub Pages)

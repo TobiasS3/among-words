@@ -123,12 +123,41 @@ groups(box,done){const P=pool(),cats=shuf([...new Set(P.map(n=>SM[n].c))].filter
 marathon(box,done){const start=()=>{let k=0,got=0;const res=[];const qs=shuf(['ex','ex','def','wirkung','group','ex','def']).slice(0,6);
   const next=()=>{if(k>=6){if(got>=5){box.innerHTML=`<div class="exintro"><b>Ziel erreicht!</b><p>${got} von 6 richtig</p></div>`;sfx.right();setTimeout(done,1000)}else{box.innerHTML=`<div class="exintro"><b>${got} von 6</b><p>Du brauchst mindestens 5. Nochmal!</p><button class="big" id="mr">Neuer Lauf</button></div>`;$('mr').onclick=()=>{sfx.click();start()}}return}
    box.innerHTML=`<div class="track">${Array.from({length:6},(_,i)=>`<i class="${res[i]===1?'ok':res[i]===0?'no':i===k?'cur':''}"></i>`).join('')}</div><div id="mq2"></div>`;renderMC($('mq2'),mcQ(qs[k]),ok=>{res[k]=ok?1:0;if(ok)got++;k++;next()})};next()};start()},
-// Selber schreiben: eigener Satz, das Spiel prüft das Muster
-write(box,done){const W={Alliteration:'Schreib einen Satz, in dem mindestens 3 Wörter mit dem gleichen Buchstaben anfangen.',Anapher:'Schreib mindestens 2 Satzteile, die mit dem gleichen Wort anfangen.',Epipher:'Schreib mindestens 2 Satzteile, die mit dem gleichen Wort enden.',Vergleich:'Schreib einen Vergleich mit „wie“ oder „als“.',"Rhetorische Frage":'Schreib eine Frage, auf die jeder die Antwort kennt.',Repetitio:'Schreib einen Ausruf, in dem ein Wort mehrmals vorkommt.'};
- const name=pick(Object.keys(W).filter(n=>pool().includes(n)));
- box.innerHTML=`<p class="q">Schreib selbst ${art(name)} <i>${esc(name)}</i>!</p><p class="mut" style="margin:0">${esc(W[name])} Thema egal – Schule, Essen, Fußball …</p><textarea id="wt" rows="3" maxlength="160" placeholder="Dein Satz …"></textarea><button class="big" id="wc">Prüfen</button><p class="mut" id="wf" style="margin:0;min-height:1.4em"></p>`;
- setHint(()=>`Muster: ${esc(SM[name].t)} – z. B. „${esc(pick(SM[name].ex))}“`,true);
- $('wc').onclick=()=>{const v=$('wt').value.trim(),r=writeCheck(name,v);$('wf').textContent=r===true?'Passt! Stark geschrieben.':r;if(r===true){mark(true);$('wf').style.color='var(--grn)';$('wc').disabled=true;setTimeout(done,1100)}else{sfx.wrong();$('wf').style.color='#ff8a7e'}}}};
+// Wisch-Check: Stimmt das Etikett? Karte nach rechts (stimmt) oder links (stimmt nicht) wischen
+swipe(box,done){let got=0;const N=6;
+ const next=()=>{if(got>=N){done();return}const P=pool(),n=pick(P),ok=Math.random()<.5,lab=ok?n:pick(P.filter(x=>!clash(x,n))),ex=pick(SM[n].ex);
+  box.innerHTML=`<div class="track">${Array.from({length:N},(_,i)=>`<i class="${i<got?'ok':i===got?'cur':''}"></i>`).join('')}</div><p class="mut" style="margin:0;text-align:center">Stimmt das Etikett? Wisch die Karte oder tipp unten.</p>
+  <div class="swzone"><div class="swcard" id="swc"><span class="lab">${esc(lab)}</span><p>„${esc(ex)}“</p><em class="stl no">✗</em><em class="stl yes">✓</em></div></div>
+  <div class="swbtns"><button id="swn" class="no">✗ Stimmt nicht</button><button id="swy" class="yes">✓ Stimmt</button></div>`;
+  setHint(()=>`${esc(lab)} heißt: ${esc(SM[lab].d)}`);
+  const card=$('swc');let x0=null,dx=0,busy=false;
+  const answer=yes=>{if(busy)return;busy=true;const right=yes===ok;card.style.transition='transform .35s,opacity .35s';card.style.transform=`translateX(${yes?420:-420}px) rotate(${yes?25:-25}deg)`;card.style.opacity=0;
+   if(right){mark(true);got++;setTimeout(next,380)}else{mark(false,n);toast(ok?`Doch, das ist ${art(n)} ${n}.`:`Nein – das ist ${art(n)} ${n}.`,2000);setTimeout(next,1100)}};
+  card.onpointerdown=e=>{x0=e.clientX;card.setPointerCapture(e.pointerId);card.style.transition='none'};
+  card.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;card.style.transform=`translateX(${dx}px) rotate(${dx/14}deg)`;card.classList.toggle('gy',dx>40);card.classList.toggle('gn',dx<-40)};
+  card.onpointerup=card.onpointercancel=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>90)answer(dx>0);else{card.style.transition='transform .2s';card.style.transform='';card.classList.remove('gy','gn')}dx=0};
+  $('swy').onclick=()=>answer(true);$('swn').onclick=()=>answer(false)};next()},
+// Merken & Aufklappen: Beispiele kurz anschauen, dann zuklappen – wo war welches Stilmittel?
+recall(box,done){const P=pickNoClash(pool(),4),cards=P.map(n=>({n,t:pick(SM[n].ex)})),ask=shuf(P).slice(0,3);let k=0,sec=6,peek=false;
+ box.innerHTML=`<p class="q" id="rq">Merk dir die Karten! <span class="cnt" id="rc">${sec}</span></p><div class="rgrid">${cards.map((c,i)=>`<button data-i="${i}" class="rc up" disabled><span class="lab">${esc(c.n)}</span><span class="tx">„${esc(c.t)}“</span></button>`).join('')}</div>`;
+ const bs=[...box.querySelectorAll('.rc')];
+ const askNow=()=>{if(k>=ask.length){setTimeout(done,500);return}$('rq').innerHTML=`Wo war ${art(ask[k])} <i>${esc(ask[k])}</i>? <small class="mut">(${k+1}/3)</small>`};
+ modal.iv=setInterval(()=>{if(!$('rc')){clearInterval(modal.iv);return}sec--;$('rc').textContent=sec;if(sec<=0){clearInterval(modal.iv);sfx.click();bs.forEach(b=>{if(!b.classList.contains('done')){b.classList.remove('up');b.disabled=false}});askNow()}},1000);
+ setHint(()=>{if(sec>0)return'Schau dir noch alles an – gleich klappen die Karten zu.';if(peek)return'';peek=true;bs.forEach(b=>{if(!b.classList.contains('done'))b.classList.add('up')});setTimeout(()=>bs.forEach(b=>{if(!b.classList.contains('done'))b.classList.remove('up')}),1200);return'Kurz aufgeklappt – schnell merken!'});
+ bs.forEach(b=>b.onclick=()=>{if(sec>0)return;const c=cards[+b.dataset.i];if(c.n===ask[k]){mark(true);b.classList.add('up','done');b.disabled=true;k++;askNow()}
+  else{mark(false,ask[k]);b.classList.add('up','bad');setTimeout(()=>b.classList.remove('up','bad'),900)}})},
+// Beispiele zuordnen: Beispiel-Karten in die richtige Box ziehen (oder antippen + Box antippen)
+assign(box,done){const P=pickNoClash(pool(),3),items=shuf(P.flatMap(n=>shuf(SM[n].ex).slice(0,2).map(t=>({n,t})))),left=new Set(items.map((_,i)=>i));let sel=null;
+ box.innerHTML=`<p class="mut" style="margin:0">Zieh jedes Beispiel in die richtige Box – oder antippen und dann die Box.</p><div class="pile" id="pile">${items.map((it,i)=>`<div class="exc" data-i="${i}">„${esc(it.t)}“</div>`).join('')}</div><div class="bins3">${P.map(n=>`<div class="abin" data-n="${esc(n)}"><b>${esc(n)}</b><span></span></div>`).join('')}</div>`;
+ const drop=(i,bin)=>{const it=items[i],el=box.querySelector(`.exc[data-i="${i}"]`);if(it.n===bin.dataset.n){mark(true);left.delete(i);el.remove();bin.querySelector('span').insertAdjacentHTML('beforeend',`<i>„${esc(it.t)}“</i>`);bin.classList.add('hit');setTimeout(()=>bin.classList.remove('hit'),300);sel=null;if(!left.size)setTimeout(done,600)}
+  else{mark(false,it.n);bin.classList.add('wrong');setTimeout(()=>bin.classList.remove('wrong'),400);el.style.transform='';el.classList.remove('sel')}};
+ setHint(()=>{const i=sel!=null?sel:[...left][0];if(i==null)return'';const n=items[i].n;return`„${esc(items[i].t)}“ – denk an: ${esc(SM[n].t)}`},true);
+ box.querySelectorAll('.exc').forEach(el=>{let sx,sy,moved=false;
+  el.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;moved=false;el.setPointerCapture(e.pointerId)};
+  el.onpointermove=e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;if(moved){el.classList.add('drag');el.style.transform=`translate(${dx}px,${dy}px)`;box.querySelectorAll('.abin').forEach(b=>{const r=b.getBoundingClientRect();b.classList.toggle('over',e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)})}};
+  el.onpointerup=e=>{if(sx==null)return;sx=null;el.classList.remove('drag');const bin=[...box.querySelectorAll('.abin')].find(b=>b.classList.contains('over'));box.querySelectorAll('.abin').forEach(b=>b.classList.remove('over'));
+   if(moved){if(bin)drop(+el.dataset.i,bin);else el.style.transform=''}else{sfx.click();box.querySelectorAll('.exc').forEach(x=>x.classList.toggle('sel',x===el));sel=+el.dataset.i}}});
+ box.querySelectorAll('.abin').forEach(b=>b.onclick=()=>{if(sel!=null)drop(sel,b)})}};
 // Welche Wörter bilden das Stilmittel? (für „Wörter markieren“)
 const STOPW=new Set(['es','die','der','das','und','ein','eine','ist','in','zu','am','an','auf','mit','den','dem','im','nur','so']);
 const normW=w=>w.toLowerCase().replace(/[^a-zäöüß-]/g,'');
@@ -142,12 +171,3 @@ function markTargets(name,ex){const toks=ex.split(' '),N=toks.map(normW),set=new
  for(const slot of[0,1]){const idx=parts.map(p=>pick2(p)[slot]).filter(i=>i!=null),cnt={};idx.forEach(i=>cnt[N[i]]=(cnt[N[i]]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   if(top&&top[1]>=2&&(slot===0||top[1]===parts.length))idx.forEach(i=>{if(N[i]===top[0])set.add(i)});else if(slot===0)return set;else break}
  return set}
-// Prüft einen selbst geschriebenen Satz – gibt true oder einen Hinweis zurück
-function writeCheck(name,v){const words=v.split(/\s+/).filter(Boolean),N=words.map(normW).filter(Boolean);if(words.length<3)return'Schreib mindestens 3 Wörter.';
- if(name==='Alliteration'){const cnt={};N.forEach(w=>{if(w.length>1)cnt[w[0]]=(cnt[w[0]]||0)+1});return Math.max(0,...Object.values(cnt))>=3?true:'Es brauchen mindestens 3 Wörter den gleichen Anfangsbuchstaben.'}
- if(name==='Vergleich')return/\s(wie|als)\s/i.test(' '+v+' ')?true:'Ein Vergleich braucht „wie“ oder „als“.';
- if(name==='Rhetorische Frage')return/\?\s*$/.test(v)?true:'Eine Frage endet mit einem Fragezeichen.';
- if(name==='Repetitio'){const cnt={};N.forEach(w=>{if(!STOPW.has(w))cnt[w]=(cnt[w]||0)+1});return Math.max(0,...Object.values(cnt))>=2?true:'Ein Wort muss mindestens zweimal vorkommen.'}
- const parts=v.split(/[.,;!?–]+/).map(s=>s.trim().split(/\s+/).map(normW).filter(Boolean)).filter(p=>p.length);if(parts.length<2)return'Schreib mindestens 2 Satzteile, getrennt mit Komma oder Punkt.';
- const key=parts.map(p=>name==='Anapher'?p[0]:p[p.length-1]),cnt={};key.forEach(k=>cnt[k]=(cnt[k]||0)+1);
- return Math.max(...Object.values(cnt))>=2?true:(name==='Anapher'?'Mindestens 2 Satzteile müssen mit dem gleichen Wort anfangen.':'Mindestens 2 Satzteile müssen mit dem gleichen Wort enden.')}

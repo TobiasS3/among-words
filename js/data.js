@@ -152,17 +152,17 @@ stations:[
 {id:6,x:1400,y:170,r:"dir",k:"sort",n:"Akten"},{id:7,x:1640,y:370,r:"dir",k:"detect",n:"Aktenschrank"},
 {id:8,x:2080,y:170,r:"mus",k:"allit",n:"Notenständer"},{id:9,x:2190,y:370,r:"mus",k:"rain",n:"Mischpult"},
 {id:10,x:160,y:830,r:"chem",k:"groups",n:"Periodensystem"},{id:11,x:470,y:1050,r:"chem",k:"wires",n:"Reagenzgläser"},
-{id:12,x:1240,y:1110,r:"aula",k:"write",n:"Rednerpult"},
-{id:13,x:1520,y:810,r:"kan",k:"rain",n:"Essensausgabe"},{id:14,x:1780,y:1070,r:"kan",k:"find",n:"Getränkeautomat"},
+{id:12,x:1240,y:1110,r:"aula",k:"swipe",n:"Rednerpult"},
+{id:13,x:1520,y:810,r:"kan",k:"recall",n:"Essensausgabe"},{id:14,x:1780,y:1070,r:"kan",k:"find",n:"Getränkeautomat"},
 {id:15,x:2060,y:830,r:"turn",k:"stairs",n:"Geräteraum"},{id:16,x:2440,y:1180,r:"turn",k:"marathon",n:"Basketballkorb"},
 {id:17,x:170,y:1540,r:"kla",k:"gap",n:"Tafel"},{id:18,x:540,y:1660,r:"kla",k:"def",n:"Lehrertisch"},
-{id:19,x:960,y:1690,r:"haus",k:"wires",n:"Werkbank"},{id:20,x:1480,y:1700,r:"srv",k:"sort",n:"Backup-Konsole"},
+{id:19,x:960,y:1690,r:"haus",k:"assign",n:"Werkbank"},{id:20,x:1480,y:1700,r:"srv",k:"sort",n:"Backup-Konsole"},
 {id:21,x:1760,y:1540,r:"elab",k:"memory",n:"Lötstation"},{id:22,x:1960,y:1740,r:"elab",k:"mark",n:"Oszilloskop"},
 {id:23,x:2240,y:1540,r:"pruef",k:"exam",n:"Prüfungsbogen"},{id:24,x:2480,y:1760,r:"pruef",k:"detect",n:"Lehrerpult"}],
 fix:{light:{x:780,y:1520,r:"haus",n:"Sicherungskasten"},wifi:{x:1460,y:1530,r:"srv",n:"Router"},fire:{x:1680,y:160,r:"dir",n:"Brandmeldezentrale"}},
 bell:{x:1000,y:900},spawn:{x:1000,y:1010}};
 const TASKNAMES={quiz:"Stilmittel erkennen",def:"Definition zuordnen",gap:"Lückensatz",wires:"Kabel verbinden",sort:"Sortiermaschine",rain:"Wörterregen",stairs:"Klimax-Treppe",allit:"Alliterations-Automat",exam:"Prüfung",
-find:"Text-Detektiv",mark:"Wörter markieren",memory:"Stilmittel-Memory",detect:"Fehler-Detektiv",puzzle:"Satz-Puzzle",groups:"Gruppen sortieren",marathon:"Stilmittel-Marathon",write:"Selber schreiben"};
+find:"Text-Detektiv",mark:"Wörter markieren",memory:"Stilmittel-Memory",detect:"Fehler-Detektiv",puzzle:"Satz-Puzzle",groups:"Gruppen sortieren",marathon:"Stilmittel-Marathon",swipe:"Wisch-Check",recall:"Merken & Aufklappen",assign:"Beispiele zuordnen"};
 const SABS={light:{n:"Stromausfall",t:"Licht aus – die Crew sieht fast nichts.",fix:"Sicherungskasten im Hausmeister-Raum"},
 wifi:{n:"WLAN weg",t:"Aufgabenliste, Fortschritt und Pfeile verschwinden.",fix:"Router im Serverraum"},
 fire:{n:"Feueralarm",t:"Wird er nicht rechtzeitig gestoppt, gewinnen die Impostors!",fix:"Brandmeldezentrale in der Direktion"}};
