@@ -84,7 +84,7 @@ function showHow(){const d=document.createElement('div');d.className='ov';d.inne
 <div>${blob(0,'',52,'','cap')}<p><b>Lobby & Code</b>Einer erstellt eine Lobby, alle anderen geben den 4-stelligen Code ein. In der Lobby könnt ihr schon herumlaufen.</p></div>
 <div>${blob(2,'',52,'','chef')}<p><b>Crew: Aufgaben lösen</b>In jedem Raum warten Stilmittel-Minispiele. Wenn alle Aufgaben erledigt sind, gewinnt die Crew.</p></div>
 <div>${blob('#ff4b3e','sus',52,'','horns')}<p><b>Impostor</b>Schaltet heimlich aus, sabotiert (Strom, WLAN, Feueralarm, Türen) und kriecht durch Lüftungsschächte.</p></div>
-<div>${blob(6,'',52,'','glasses')}<p><b>Detektiv & Lehrer</b>Der Detektiv sieht Fußspuren, der Lehrer kann einmal pro Runde jemanden beschützen.</p></div>
+<div>${blob(6,'',52,'','glasses')}<p><b>Sonderrollen der Crew</b>Detektiv sieht Fußspuren, Lehrer kann jemanden beschützen, Ingenieur kriecht durch Schächte, Elektrotechniker sieht, wie viele noch leben.</p></div>
 <div>${blob(4,'',52,'','phones')}<p><b>Melden, Glocke, Kameras</b>Findet ihr eine ausgeschaltete Figur, meldet sie. In der Aula hängt die Schulglocke, in der Direktion die Überwachung.</p></div>
 <div>${blob(5,'',52,'','grad')}<p><b>Abstimmen</b>Im Meeting wird diskutiert und abgestimmt. Wer die meisten Stimmen hat, fliegt raus.</p></div>
 <div>${blob(3,'',52,'','crown')}<p><b>XP & Hüte</b>Nach jedem Spiel gibt's XP. Mit jedem Level und jedem Erfolg schaltest du neue Hüte frei.</p></div>
@@ -98,6 +98,7 @@ const SETS=[['imp','Impostors',[[1,'1'],[2,'2'],[3,'3']]],['kcd','Ausschalt-Abkl
 ['tasks','Aufgaben pro Spieler',[[3,'3'],[4,'4'],[5,'5'],[6,'6']]],['lvl','Schwierigkeit',[[1,'Leicht'],[2,'Mittel'],[3,'Schwer']]],
 ['vis','Sicht der Crew',[[1,'klein'],[2,'normal'],[3,'groß']]],['spd','Lauftempo',[[1,'langsam'],[2,'normal'],[3,'schnell']]],
 ['bells','Notfall-Glocke pro Spieler',[[0,'0'],[1,'1'],[2,'2']]],['det','Rolle: Detektiv',[[1,'an'],[0,'aus']]],['tea','Rolle: Lehrer',[[1,'an'],[0,'aus']]],
+['eng','Rolle: Ingenieur',[[1,'an'],[0,'aus']]],['elec','Rolle: Elektrotechniker',[[1,'an'],[0,'aus']]],
 ['vents','Lüftungsschächte',[[1,'an'],[0,'aus']]],['sab','Sabotage',[[1,'an'],[0,'aus']]],['killq','Impostor-Quiz vorm Ausschalten',[[0,'aus'],[1,'an']]],
 ['confirm','Rolle beim Rauswurf zeigen',[[1,'an'],[0,'aus']]],['anon','Anonyme Abstimmung',[[0,'aus'],[1,'an']]]];
 function lobbyHud(){const s=SN,host=amHost(),n=s.pl.length,need=Math.max(3,s.set.imp*2+1);
@@ -203,7 +204,7 @@ function draw(t){const g=cx;g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#171b25
  // geschlossene Türen
  for(const d of closedRects){g.fillStyle='#4a5366';g.fillRect(d.x,d.y,d.w,d.h);g.fillStyle='#38404f';for(let y=d.y+4;y<d.y+d.h;y+=10)g.fillRect(d.x,y,d.w,4);g.fillStyle='#ffd23f';g.fillRect(d.x,d.y,6,d.h);g.fillRect(d.x+d.w-6,d.y,6,d.h)}
  // Lüftungsschächte, Überwachung, Kameras
- if(SN.set.vents)for(const v of MAP.vents)drawVent(g,v,t,imp&&alive()&&Math.hypot(v.x-my.x,v.y-my.y)<R.vent);
+ if(SN.set.vents)for(const v of MAP.vents)drawVent(g,v,t,(imp||(ME.role2==='eng'&&!lob))&&alive()&&Math.hypot(v.x-my.x,v.y-my.y)<R.vent);
  const sc=MAP.sec;g.fillStyle='rgba(0,0,0,.3)';rrect(g,sc.x-30,sc.y-18,64,44,8);g.fill();g.fillStyle='#2b3446';rrect(g,sc.x-32,sc.y-24,64,44,8);g.fill();for(let i=0;i<4;i++){g.fillStyle=SN.cw&&!lob?'#46d5e6':'#1d2533';g.fillRect(sc.x-28+(i%2)*29,sc.y-20+Math.floor(i/2)*19,26,16)}
  for(const c of MAP.cams){const cx2=c.x,cy2=c.y-c.h/2+26;g.fillStyle='#2b3446';rrect(g,cx2-12,cy2-8,24,14,4);g.fill();g.fillStyle=SN.cw&&!lob&&Math.sin(t/180)>0?'#ff4b3e':'#55302c';g.beginPath();g.arc(cx2+7,cy2-1,3,0,7);g.fill()}
  if(crewT&&!wifi)for(const id of ME.tasks){if(ME.done.includes(id))continue;const s=MAP.stations.find(q=>q.id===id);g.strokeStyle=`rgba(255,210,63,${.45+.55*pulse})`;g.lineWidth=5;rrect(g,s.x-32,s.y-26,64,52,12);g.stroke();
@@ -285,7 +286,7 @@ function hud(){if(!SN||SN.ph!=='play')return;const t=Date.now(),a=alive(),imp=ME
  if(!imp){for(const id of ME.tasks){if(ME.done.includes(id))continue;const s=MAP.stations.find(q=>q.id===id);if(Math.hypot(s.x-my.x,s.y-my.y)<R.use){near.task=s;break}}}
  if(a&&SN.sab){const f=MAP.fix[SN.sab.k];if(Math.hypot(f.x-my.x,f.y-my.y)<R.fix)near.fix=SN.sab.k}
  if(a&&Math.hypot(MAP.sec.x-my.x,MAP.sec.y-my.y)<R.sec)near.sec=1;
- if(a&&imp&&SN.set.vents&&!ME.vent){for(const v of MAP.vents)if(Math.hypot(v.x-my.x,v.y-my.y)<R.vent){near.vent=v;break}}
+ if(a&&(imp||ME.role2==='eng')&&SN.set.vents&&!ME.vent){for(const v of MAP.vents)if(Math.hypot(v.x-my.x,v.y-my.y)<R.vent){near.vent=v;break}}
  if(a&&ME.bells>0&&Math.hypot(MAP.bell.x-my.x,MAP.bell.y-my.y)<R.bell)near.bell=1;
  if(a){let best=null,bd=1e9;for(const b of SN.bo){const d=Math.hypot(b[1]-my.x,b[2]-my.y);if(d<R.rep&&d<bd){bd=d;best=b}}near.body=best}
  const kcd=Math.ceil((ME.kcdUntil-t)/1000),scd=Math.ceil((ME.scdUntil-t)/1000);
@@ -299,6 +300,7 @@ function hud(){if(!SN||SN.ph!=='play')return;const t=Date.now(),a=alive(),imp=ME
  const kb=$('bKill'),sb=$('bSab');kb.classList.toggle('hide',!(imp&&a)||!!ME.vent);sb.classList.toggle('hide',!(imp&&a&&SN.set.sab));
  kb.disabled=!near.killAny||kcd>0;kb.classList.toggle('ready',!!near.kill);kb.querySelector('.cd').textContent=kcd>0?kcd:'';kb.querySelector('.cd').classList.toggle('hide',kcd<=0);
  const dcd=Math.ceil((ME.dcdUntil-t)/1000),sabReady=!SN.sab&&scd<=0;sb.disabled=!sabReady&&dcd>0;sb.querySelector('.cd').textContent=!sabReady&&dcd>0?Math.min(scd>0?scd:dcd,dcd):'';sb.querySelector('.cd').classList.toggle('hide',sabReady||dcd<=0);
+ const at=$('aliveTag');if(ME.role2==='elec'){const al=SN.pl.filter(p=>p[7]&&p[8]).length,tot=SN.pl.filter(p=>p[8]||!p[7]).length;at.classList.remove('hide');if(at.dataset.n!=al){if(at.dataset.n)at.classList.remove('blip'),void at.offsetWidth,at.classList.add('blip');at.dataset.n=al}at.innerHTML=`<i></i><b>${al}</b> von ${tot} leben`}else at.classList.add('hide');
  $('taskBar').firstElementChild.style.width=(wifi?0:SN.pr*100)+'%';$('prT').textContent=wifi?'??? %':Math.round(SN.pr*100)+' %';
  const room=roomAt(my.x,my.y);$('roomTag').textContent=room?room.n:'';
  const bn=$('sabBanner');if(SN.sab){bn.classList.remove('hide');const s=SN.sab;bn.textContent=s.k==='fire'?`FEUERALARM ${Math.ceil(s.left/1000)} s – Direktion!`:s.k==='light'?'STROMAUSFALL – Hausmeister-Raum':'WLAN WEG – Serverraum'}else{bn.classList.add('hide');stopAlarm()}
@@ -338,7 +340,7 @@ function showMap(){if(modal)return;closeModal();const d=document.createElement('
  g.save();if(rot){g.translate(MAP.H*s,0);g.rotate(Math.PI/2)}g.drawImage(MAPC,0,0,MAP.W*s,MAP.H*s);g.fillStyle='rgba(8,10,16,.35)';g.fillRect(0,0,MAP.W*s,MAP.H*s);g.restore();
  g.textAlign='center';g.textBaseline='middle';g.font=`800 ${Math.max(11,Math.round(46*s))}px Inter, sans-serif`;
  for(const r of MAP.rooms){const[x,y]=P(r.x+r.w/2,r.y+r.h/2);g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(r.n,x,y);g.fillStyle='#fff';g.fillText(r.n,x,y)}
- if(ME.role==='imp'&&SN.set.vents)for(const v of MAP.vents){const[x,y]=P(v.x,v.y);g.fillStyle='#ff4b3e';g.fillRect(x-6,y-4,12,8)}
+ if((ME.role==='imp'||ME.role2==='eng')&&SN.set.vents)for(const v of MAP.vents){const[x,y]=P(v.x,v.y);g.fillStyle='#ff4b3e';g.fillRect(x-6,y-4,12,8)}
  todo.forEach((st,i)=>{const[x,y]=P(st.x,st.y);g.fillStyle='#ffd23f';g.beginPath();g.arc(x,y,11,0,7);g.fill();g.fillStyle='#1b1200';g.font='800 12px Inter, sans-serif';g.fillText(i+1,x,y+1)});
  if(SN.sab){const f=MAP.fix[SN.sab.k],[x,y]=P(f.x,f.y);g.fillStyle='#ff4b3e';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#fff';g.fillText('!',x,y+1)}
  const mp=meP(),[mx,my2]=P(my.x,my.y);g.fillStyle='rgba(70,213,230,.35)';g.beginPath();g.arc(mx,my2,20,0,7);g.fill();g.drawImage(blobImg(mp?mp[2]:0,'',mp?mp[9]:''),mx-17,my2-25,34,42);

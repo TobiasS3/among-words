@@ -19,6 +19,8 @@ Among Words ist ein 2D-Multiplayer-Partyspiel zum Stilmittel-Lernen. Gespielt wi
 - **Impostor:** Er schaltet heimlich aus, sabotiert (Stromausfall, WLAN weg, Feueralarm, Türen schließen) und kriecht durch Lüftungsschächte.
 - **Detektiv:** Sieht die frischen Fußspuren aller Spieler.
 - **Lehrer:** Kann einmal pro Runde jemanden beschützen.
+- **Ingenieur:** Kann wie der Impostor durch die Lüftungsschächte kriechen.
+- **Elektrotechniker:** Sieht immer, wie viele Spieler noch leben.
 - **Überwachung:** In der Direktion sieht man vier Kameras live. Solange jemand zuschaut, blinken sie rot.
 - **Melden & Glocke:** Wer eine ausgeschaltete Figur findet, meldet sie. Mit der Schulglocke in der Aula ruft man ein Notfall-Meeting ein.
 - **Meeting:** Erst wird diskutiert, dann abgestimmt. Wer die meisten Stimmen hat, fliegt raus.

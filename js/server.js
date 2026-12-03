@@ -1,6 +1,6 @@
 // Among Words – Spiellogik. Läuft nur im Browser des Hosts, der Host entscheidet alles.
 const SV={players:{},ph:'lobby',bodies:[],sab:null,sabCd:0,doors:{},dcd:0,mt:null,ej:null,end:null,loop:null,phaseUntil:0,cnt:0,watch:{},score:{},round:0,
-set:{imp:1,kcd:25,disc:45,vote:30,tasks:4,lvl:1,vis:2,spd:2,bells:1,confirm:1,killq:0,sab:1,anon:0,vents:1,det:1,tea:1}};
+set:{imp:1,kcd:25,disc:45,vote:30,tasks:4,lvl:1,vis:2,spd:2,bells:1,confirm:1,killq:0,sab:1,anon:0,vents:1,det:1,tea:1,eng:1,elec:1}};
 const R={kill:135,rep:150,use:100,bell:120,fix:130,vent:95,sec:110,prot:170};
 const now=()=>Date.now();
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -59,7 +59,7 @@ case'sab':if(p&&p.role==='imp'&&p.alive&&SV.ph==='play'&&SV.set.sab&&!SV.sab&&t>
 case'sabfail':if(p&&p.role==='imp'){SV.sabCd=Math.max(SV.sabCd,t+15000);impsMe()}break;
 case'doors':if(p&&p.role==='imp'&&p.alive&&SV.ph==='play'&&SV.set.sab&&t>=SV.dcd&&MAP.rooms.some(r=>r.id===m.r)){SV.doors[m.r]=t+12000;SV.dcd=t+30000;impsMe();svEv({k:'doors',r:m.r})}break;
 case'fix':if(p&&p.alive&&SV.ph==='play'&&SV.sab&&SV.sab.k===m.k&&dist(p,MAP.fix[m.k])<=R.fix*1.6){SV.sab=null;p.fixes++;SV.sabCd=Math.max(SV.sabCd,t+20000);impsMe();svEv({k:'fixed',s:m.k,x:p.n,by:id})}break;
-case'vent':{if(!p||p.role!=='imp'||!p.alive||SV.ph!=='play'||!SV.set.vents)return;
+case'vent':{if(!p||!(p.role==='imp'||p.role2==='eng')||!p.alive||SV.ph!=='play'||!SV.set.vents)return;
  if(m.a==='in'){const v=ventById(m.v);if(!v||p.vent||dist(p,v)>R.vent*1.8)return;p.vent=v.id;p.x=v.x;p.y=v.y;p.vents++;NET.send(id,{t:'tp',x:v.x,y:v.y});svEv({k:'vent',v:v.id,a:'in'})}
  else if(m.a==='go'){const v=ventById(p.vent);if(!v||!v.to.includes(m.v))return;const n=ventById(m.v);p.vent=n.id;p.x=n.x;p.y=n.y;p.vents++;NET.send(id,{t:'tp',x:n.x,y:n.y})}
  else if(m.a==='out'&&p.vent){const v=ventById(p.vent);p.vent=null;svEv({k:'vent',v:v.id,a:'out'})}
@@ -75,7 +75,8 @@ function svStart(){const ps=plist().filter(p=>p.conn),S=SV.set;if(ps.length<need
  const ids=shuffleA(ps.map(p=>p.id)),t=now();SV.round++;
  ps.forEach(p=>{p.role=ids.indexOf(p.id)<S.imp?'imp':'crew';p.role2=null;p.alive=true;p.done=[];p.bells=S.bells;p.kcd=t+12000;p.right=0;p.wrong=0;p.vent=null;p.shield=false;p.protUsed=false;p.protWho=null;p.saved=0;p.kills=0;p.fixes=0;p.vImp=0;p.vents=0;
   p.tasks=shuffleA(MAP.stations.map(s=>s.id)).slice(0,S.tasks)});
- const crew=shuffleA(ps.filter(p=>p.role==='crew'));if(S.det&&crew.length>=3)crew.pop().role2='det';if(S.tea&&crew.length>=3)crew.pop().role2='tea';
+ // Sonderrollen: zufällige Reihenfolge, es bleibt immer mindestens ein normales Crew-Mitglied
+ const crew=shuffleA(ps.filter(p=>p.role==='crew'));for(const r of shuffleA(['det','tea','eng','elec'].filter(r=>S[r])))if(crew.length>=2)crew.pop().role2=r;
  SV.bodies=[];SV.sab=null;SV.sabCd=t+20000;SV.doors={};SV.dcd=t+20000;SV.watch={};SV.mt=null;SV.ej=null;SV.end=null;SV.ph='play';
  placeAll();ps.forEach(p=>sendMe(p.id));svEv({k:'start'})}
 
