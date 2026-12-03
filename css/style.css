@@ -382,3 +382,33 @@ body.inlobby #roomTag{bottom:max(14px,env(safe-area-inset-bottom));left:auto;rig
 
 .act.kill.canreset .cd{background:#000a;box-shadow:inset 0 0 0 3px #ffd23f88}
 .act.kill.canreset .cd::after{content:"Aufgabe";position:absolute;bottom:8px;font-size:10px;color:var(--yel);font-family:Inter}
+/* ---------- neue Aufgaben ---------- */
+.textblk{display:grid;gap:8px}
+.textblk button{text-align:left;background:#f3f1ea;color:#15181d;font-weight:600;border-radius:12px;box-shadow:0 3px 0 #0006;font-size:16px}
+.textblk button.right{background:#35c47a;color:#fff}.textblk button.wrong{background:#7a2a24;color:#fff;opacity:.8}
+.textblk small{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.words{display:flex;flex-wrap:wrap;gap:6px;background:#f3f1ea;border-radius:14px;padding:12px}
+.words button{min-height:42px;padding:4px 10px;background:transparent;color:#15181d;font-size:19px;font-weight:600;border:2px solid transparent;border-radius:10px}
+.words button.ok2{background:#ffd23f;border-color:#b8860b;opacity:1}.words button.wrong{background:#ff4b3e55;animation:shake .3s}
+.memgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:460px){.memgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mem{min-height:86px;padding:6px;border-radius:14px;background:linear-gradient(135deg,#3a4560,#232a3a);border:2px solid #46d5e655;position:relative;font-size:13px;font-weight:700;transition:transform .25s,background .25s}
+.mem span{opacity:0;transition:opacity .2s}
+.mem::before{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-family:"Chakra Petch";font-size:30px;color:#46d5e6aa}
+.mem.up{background:#f3f1ea;color:#15181d;transform:rotateY(0)}.mem.up span{opacity:1}.mem.up::before{content:""}
+.mem.n.up{background:#ffd23f}.mem.done{background:#35c47a!important;color:#fff;opacity:1}
+.labels{display:grid;gap:8px}
+.labels button{text-align:left;background:#f3f1ea;color:#15181d;border-radius:12px;font-weight:600;padding:10px 12px;box-shadow:0 3px 0 #0006}
+.labels .lab{display:inline-block;background:#3d6fb5;color:#fff;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;margin:0 8px 4px 0}
+.labels button.fixed{background:#d8f5e3}.labels button.fixed .lab{background:#1f7a4d}.labels button.wrong{animation:shake .3s;background:#ffd6d2}
+.built{min-height:56px;background:#f3f1ea;color:#15181d;border-radius:14px;padding:12px;font-size:19px;font-weight:700;line-height:1.35}
+.built.win{background:#35c47a;color:#fff;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.bins3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bins3 button{min-height:110px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:8px;background:#0b0d14;border:2px dashed #46d5e666;font-size:13px}
+.bins3 b{font-family:inherit;font-weight:800;color:var(--cy);font-size:13px}
+.bins3 span{display:grid;gap:3px}.bins3 i{font-style:normal;background:#1f7a4d;border-radius:6px;padding:2px 4px;font-size:12px}
+.bins3 button.wrong{border-color:var(--red);animation:shake .3s}
+.chips button.sel{background:#ffd23f33;border-color:var(--yel)}
+.track{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.track i{width:36px;height:10px;border-radius:6px;background:var(--line)}.track i.cur{background:var(--yel)}.track i.ok{background:var(--grn)}.track i.no{background:var(--red)}
+textarea{font:inherit;font-size:17px;color:var(--ink);background:#0b0d14;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;resize:vertical}

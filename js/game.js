@@ -357,13 +357,13 @@ function openBox(head,sub,html){closeModal();const d=document.createElement('div
 function setHint(fn,multi){if(!modal)return;modal.hint=fn;modal.hintMulti=!!multi;const b=$('tipb'),hb=$('hintBar');if(!b)return;b.classList.toggle('hide',!fn);b.disabled=false;if(hb)hb.classList.add('hide')}
 function closeModal(){if(modal){const m=modal;modal=null;clearInterval(m.iv);m.onclose&&m.onclose();m.el.remove()}}
 const pool=()=>Object.keys(SM).filter(k=>SM[k].l<=(SN?SN.set.lvl:1));
-const art=n=>({Metapher:'eine',Vergleich:'einen',Personifikation:'eine',Anapher:'eine',Alliteration:'eine',Hyperbel:'eine',Ironie:'',"Rhetorische Frage":'eine',"Ausruf (Exclamatio)":'einen',Klimax:'eine',Akkumulation:'eine',Ellipse:'eine',Epipher:'eine',Litotes:'eine',Euphemismus:'einen',Antithese:'eine',Oxymoron:'ein',Parallelismus:'einen',"Satzabbruch (Aposiopese)":'einen',Antiklimax:'eine',Chiasmus:'einen',Pleonasmus:'einen',Tautologie:'eine'}[n]||'');
+const art=n=>({Metapher:'eine',Vergleich:'einen',Personifikation:'eine',Metonymie:'eine',Symbol:'ein',Alliteration:'eine',Anapher:'eine',Epipher:'eine',Repetitio:'eine',Onomatopoesie:'eine',Hyperbel:'eine',Litotes:'eine',Euphemismus:'einen',Antithese:'eine',Oxymoron:'ein',Paradoxon:'ein',Ironie:'',Pleonasmus:'einen',Tautologie:'eine',Parallelismus:'einen',Chiasmus:'einen',Inversion:'eine',Ellipse:'eine',Parenthese:'eine',Hypotaxe:'eine',Parataxe:'eine',"Rhetorische Frage":'eine',Klimax:'eine',Correctio:'eine',Neologismus:'einen'}[n]||'');
 function mark(ok,name){if(ok){stats.r++;sfx.right()}else{stats.w++;sfx.wrong();buzz(60);if(name&&SM[name]&&!stats.mist.includes(name))stats.mist.push(name)}}
 function mcQ(kind){const P=pool(),name=pick(P),d=SM[name];
- if(kind==='def')return{kind:'def',q:`Welches Stilmittel passt zu dieser Beschreibung?<br><i>${esc(d.d)}</i>`,opts:shuf([name,...shuf(P.filter(x=>x!==name)).slice(0,3)]),ans:name,name};
+ if(kind==='def')return{kind:'def',q:`Welches Stilmittel passt zu dieser Beschreibung?<br><i>${esc(d.d)}</i>`,opts:shuf([name,...pickNoClash(P,3,[name])]),ans:name,name};
  if(kind==='wirkung'){const ws=[...new Set(Object.values(SM).map(x=>x.w))].filter(w=>w!==d.w);return{kind:'wirkung',q:`Welche Wirkung hat ${art(name)} <i>${esc(name)}</i> meistens?`,opts:shuf([d.w,...shuf(ws).slice(0,3)]),ans:d.w,name}}
  if(kind==='group'){const gs=[...new Set(Object.values(SM).map(x=>x.c))].filter(c=>c!==d.c);return{kind:'group',q:`Zu welcher Gruppe gehört <i>${esc(name)}</i>?`,opts:shuf([d.c,...shuf(gs).slice(0,3)]),ans:d.c,name}}
- const same=P.filter(x=>x!==name&&SM[x].c===d.c),rest=shuf(P.filter(x=>x!==name&&!same.includes(x)));
+ const same=shuf(P.filter(x=>!clash(x,name)&&SM[x].c===d.c)),rest=pickNoClash(P.filter(x=>!same.includes(x)),3,[name]);
  return{kind:'ex',q:`Welches Stilmittel steckt da drin?<br><i>„${esc(pick(d.ex))}“</i>`,opts:shuf([name,...shuf(same).slice(0,1),...rest].slice(0,4)),ans:name,name}}
 function renderMC(box,Q,done){box.innerHTML=`<p class="q">${Q.q}</p><div class="opts">${Q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
  const d=SM[Q.name];setHint(()=>{const wrong=[...box.querySelectorAll('[data-i]')].filter(b=>Q.opts[+b.dataset.i]!==Q.ans&&!b.disabled);const w=pick(wrong);if(w){w.disabled=true;w.classList.add('struck')}

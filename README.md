@@ -36,7 +36,9 @@ Among Words ist ein 2D-Multiplayer-Partyspiel für bis zu 20 Spieler zum Stilmit
 - **Rangliste:** Über alle Runden einer Lobby hinweg.
 Der Fortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 
-### Aufgaben (8 Mini-Spiele)
+### Aufgaben (17 Mini-Spiele, 24 Stationen)
+Alle 30 Stilmittel aus dem Unterricht sind drin, mit eigenen Beispielen. Auf „Leicht“ kommen 12 vor, auf „Mittel“ 23, auf „Schwer“ alle 30.
+
 - **Kabel verbinden:** Zieh Kabel vom Stilmittel zum passenden Beispiel.
 - **Sortiermaschine:** Beispiele fahren aufs Band, du wischst sie in die richtige Kiste (z. B. Metapher oder Vergleich).
 - **Wörterregen:** Beispiele fallen herunter, du tippst nur die richtigen an.
@@ -44,6 +46,14 @@ Der Fortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 - **Alliterations-Automat:** Bau aus Wortkacheln eine Alliteration.
 - **Lückensatz:** Ergänze das Wort, das den Satz zum Stilmittel macht.
 - **Stilmittel erkennen** und **Definition zuordnen**
+- **Text-Detektiv:** Finde den Satz, in dem das gesuchte Stilmittel steckt.
+- **Wörter markieren:** Tippe genau die Wörter an, die Anapher, Epipher, Repetitio oder Alliteration bilden.
+- **Stilmittel-Memory:** Deck Stilmittel und passendes Beispiel als Paar auf.
+- **Fehler-Detektiv:** Finde die falsch beschrifteten Beispiele.
+- **Satz-Puzzle:** Bau ein Beispiel Wort für Wort in der richtigen Reihenfolge zusammen.
+- **Gruppen sortieren:** Ordne Stilmittel ihrer Gruppe zu (Bildliche Sprache, Satzbau …).
+- **Stilmittel-Marathon** (lang): 6 Fragen hintereinander, mindestens 5 richtig.
+- **Selber schreiben:** Schreib selbst einen Satz mit dem Stilmittel, das Spiel prüft das Muster.
 - **Prüfung** (Prüfungsraum): 4 Fragen in 45 s, mit Note von „Sehr gut“ bis „Nicht genügend“**
 
 ### Sabotagen
@@ -77,7 +87,7 @@ js/art.js         Grafik der Schule + Kollision
 js/progress.js    XP, Level, Hüte, Erfolge
 js/game.js        Client: Menü, Lobby, Kamera, Sicht, Steuerung, HUD, Meetings
 js/fx.js          Zwischensequenzen, Countdown, Level-Up, Überwachungskameras
-js/tasks.js       Die 8 Aufgaben-Minispiele
+js/tasks.js       Die 17 Aufgaben-Minispiele
 ```
 
 ### Online stellen (GitHub Pages)
