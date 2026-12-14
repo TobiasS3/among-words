@@ -60,7 +60,7 @@ Alle 30 Stilmittel aus dem Unterricht sind drin, mit eigenen Beispielen. Auf „
 - **Prüfung** (Prüfungsraum): 4 Fragen in 45 s, mit Note von „Sehr gut“ bis „Nicht genügend“**
 
 ### Sabotagen
-- **Stromausfall:** Die Crew sieht kaum noch etwas. Reparieren am Sicherungskasten (Hausmeister).
+- **Stromausfall:** Die Crew sieht kaum noch etwas. Reparieren am Sicherungskasten (Schulwart).
 - **WLAN weg:** Aufgabenliste und Fortschritt verschwinden. Reparieren am Router (Serverraum).
 - **Feueralarm:** Ohne Reparatur nach 45 Sekunden gewinnen die Impostors. Reparieren an der Brandmeldezentrale (Direktion).
 

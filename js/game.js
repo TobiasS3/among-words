@@ -106,7 +106,7 @@ function lobbyHud(){const s=SN,host=amHost(),n=s.pl.length,need=Math.max(3,s.set
  $('lbCode').textContent=code;$('lbInfo').textContent=`${n}/20 Spieler`+(n<need?` · noch ${need-n} nötig`:' · bereit!');
  const go=$('lbGo');go.classList.toggle('hide',!host);go.disabled=n<need||s.ph==='count';$('lbWait').classList.toggle('hide',host)}
 on('lbCopy',()=>{const link=location.origin+location.pathname+'?code='+code+(NET.mode==='local'?'&local':NET.mode==='peer'?'&p2p':'');try{navigator.clipboard.writeText(link).then(()=>toast('Link kopiert! Schick ihn deinen Mitspielern.'),()=>toast(link,6000))}catch(e){toast(link,6000)}});
-on('lbLook',()=>openWardrobe(true));on('lbSet',openSettings);on('lbRank',()=>openRank());on('lbLeave',leave);on('lbGo',()=>NET.up({t:'start'}));
+on('lbMap',()=>showMap());on('lbLook',()=>openWardrobe(true));on('lbSet',openSettings);on('lbRank',()=>openRank());on('lbLeave',leave);on('lbGo',()=>NET.up({t:'start'}));
 function openSettings(){const host=amHost(),d=openBox('Lobby','Einstellungen'+(host?'':' (nur der Host kann ändern)'));
  $('mb').innerHTML=`<div class="set">${SETS.map(([k,l,o])=>`<div class="r"><span>${l}</span><div class="seg ${host?'':'ro'}" data-k="${k}">${o.map(([v,t])=>`<button data-v="${v}" class="${SN.set[k]==v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')}</div>`;
  if(host)d.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx.click();NET.up({t:'set',k:g.dataset.k,v:+b.dataset.v});g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}))}
@@ -308,7 +308,7 @@ function hud(){if(!SN||SN.ph!=='play')return;const t=Date.now(),a=alive(),imp=ME
  const at=$('aliveTag');if(ME.role2==='elec'){const al=SN.pl.filter(p=>p[7]&&p[8]).length,tot=SN.pl.filter(p=>p[8]||!p[7]).length;at.classList.remove('hide');if(at.dataset.n!=al){if(at.dataset.n)at.classList.remove('blip'),void at.offsetWidth,at.classList.add('blip');at.dataset.n=al}at.innerHTML=`<i></i><b>${al}</b> von ${tot} leben`}else at.classList.add('hide');
  $('taskBar').firstElementChild.style.width=(wifi?0:SN.pr*100)+'%';$('prT').textContent=wifi?'??? %':Math.round(SN.pr*100)+' %';
  const room=roomAt(my.x,my.y);$('roomTag').textContent=room?room.n:'';
- const bn=$('sabBanner');if(SN.sab){bn.classList.remove('hide');const s=SN.sab;bn.textContent=s.k==='fire'?`FEUERALARM ${Math.ceil(s.left/1000)} s – Direktion!`:s.k==='light'?'STROMAUSFALL – Hausmeister-Raum':'WLAN WEG – Serverraum'}else{bn.classList.add('hide');stopAlarm()}
+ const bn=$('sabBanner');if(SN.sab){bn.classList.remove('hide');const s=SN.sab;bn.textContent=s.k==='fire'?`FEUERALARM ${Math.ceil(s.left/1000)} s – Direktion!`:s.k==='light'?'STROMAUSFALL – beim Schulwart':'WLAN WEG – Serverraum'}else{bn.classList.add('hide');stopAlarm()}
  if(SN.sab&&SN.sab.k==='fire'&&SN.sab.left<10000)A.loop('fire',sfx.alarm,600);
  if(hudTasks.sig!==(wifi?'w':'')+ME.done.join()+ME.tasks.join()+ME.role)hudTasks()}
 function hudTasks(){if(!SN)return;const wifi=SN.sab&&SN.sab.k==='wifi',imp=ME.role==='imp';hudTasks.sig=(wifi?'w':'')+ME.done.join()+ME.tasks.join()+ME.role;
@@ -337,19 +337,20 @@ on('bSab',()=>{if(modal)return;const t=Date.now(),scd=Math.ceil((ME.scdUntil-t)/
 on('bMap',showMap);
 
 function showMap(){if(modal)return;closeModal();const d=document.createElement('div');d.className='ov mapov';d.id='modal';modal={el:d};
- const crew=ME.role==='crew'&&!(SN.sab&&SN.sab.k==='wifi'),todo=crew?ME.tasks.filter(id=>!ME.done.includes(id)).map(id=>MAP.stations.find(q=>q.id===id)):[];
- d.innerHTML=`<div class="mapwrap"><canvas id="mapc"></canvas><div class="maplegend">${todo.map((s,i)=>`<span><i class="n">${i+1}</i>${esc(roomName(s.r))}: ${esc(TASKNAMES[s.k])}</span>`).join('')||'<span class="mut">'+(ME.role==='imp'?'Du bist Impostor – rote Gitter sind Lüftungsschächte.':'Alle Aufgaben erledigt!')+'</span>'}${SN.sab?`<span><i style="background:#ff4b3e"></i>${esc(SABS[SN.sab.k].fix)}</span>`:''}</div><button class="big" id="mapx">Schließen</button></div>`;
+ const lob=inLobby(),crew=!lob&&ME.role==='crew'&&!(SN.sab&&SN.sab.k==='wifi'),todo=crew?ME.tasks.filter(id=>!ME.done.includes(id)).map(id=>MAP.stations.find(q=>q.id===id)):[];
+ d.innerHTML=`<div class="mapwrap"><canvas id="mapc"></canvas><div class="maplegend">${todo.map((s,i)=>`<span><i class="n">${i+1}</i>${esc(roomName(s.r))}: ${esc(TASKNAMES[s.k])}</span>`).join('')||'<span class="mut">'+(lob?'Das ist die Schule, in der gespielt wird – schau dir schon mal die Räume an!':ME.role==='imp'?'Du bist Impostor – rote Gitter sind Lüftungsschächte.':'Alle Aufgaben erledigt!')+'</span>'}${!lob&&SN.sab?`<span><i style="background:#ff4b3e"></i>${esc(SABS[SN.sab.k].fix)}</span>`:''}</div><button class="big" id="mapx">Schließen</button></div>`;
  document.body.append(d);$('mapx').onclick=()=>{sfx.click();closeModal()};
- const rot=innerHeight>innerWidth*1.1,mw=innerWidth-24,mh=innerHeight-200,W=rot?MAP.H:MAP.W,H=rot?MAP.W:MAP.H,s=Math.min(mw/W,mh/H),c=$('mapc');
+ const rot=innerHeight>innerWidth*1.1,short=innerHeight<560,mw=innerWidth-24,mh=innerHeight-(short?(todo.length>2?150:120):200),W=rot?MAP.H:MAP.W,H=rot?MAP.W:MAP.H,s=Math.min(mw/W,mh/H),c=$('mapc');
  c.width=W*s*DPR;c.height=H*s*DPR;c.style.width=W*s+'px';c.style.height=H*s+'px';const g=c.getContext('2d');g.scale(DPR,DPR);
  const P=(x,y)=>rot?[(MAP.H-y)*s,x*s]:[x*s,y*s];
  g.save();if(rot){g.translate(MAP.H*s,0);g.rotate(Math.PI/2)}g.drawImage(MAPC,0,0,MAP.W*s,MAP.H*s);g.fillStyle='rgba(8,10,16,.35)';g.fillRect(0,0,MAP.W*s,MAP.H*s);g.restore();
  g.textAlign='center';g.textBaseline='middle';g.font=`800 ${Math.max(11,Math.round(46*s))}px Inter, sans-serif`;
- for(const r of MAP.rooms){const[x,y]=P(r.x+r.w/2,r.y+r.h/2);g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(r.n,x,y);g.fillStyle='#fff';g.fillText(r.n,x,y)}
- if((ME.role==='imp'||ME.role2==='eng')&&SN.set.vents)for(const v of MAP.vents){const[x,y]=P(v.x,v.y);g.fillStyle='#ff4b3e';g.fillRect(x-6,y-4,12,8)}
+ for(const r of MAP.rooms){const[x,y]=P(r.x+r.w/2,r.y+r.h/2),fs=Math.max(11,Math.round(46*s));g.font=`800 ${fs}px Inter, sans-serif`;const tw=g.measureText(r.n).width,maxw=(rot?r.h:r.w)*s*.94;if(tw>maxw)g.font=`800 ${Math.max(7,Math.floor(fs*maxw/tw))}px Inter, sans-serif`;g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(r.n,x,y);g.fillStyle='#fff';g.fillText(r.n,x,y)}
+ if(!lob&&(ME.role==='imp'||ME.role2==='eng')&&SN.set.vents)for(const v of MAP.vents){const[x,y]=P(v.x,v.y);g.fillStyle='#ff4b3e';g.fillRect(x-6,y-4,12,8)}
  todo.forEach((st,i)=>{const[x,y]=P(st.x,st.y);g.fillStyle='#ffd23f';g.beginPath();g.arc(x,y,11,0,7);g.fill();g.fillStyle='#1b1200';g.font='800 12px Inter, sans-serif';g.fillText(i+1,x,y+1)});
- if(SN.sab){const f=MAP.fix[SN.sab.k],[x,y]=P(f.x,f.y);g.fillStyle='#ff4b3e';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#fff';g.fillText('!',x,y+1)}
- const mp=meP(),[mx,my2]=P(my.x,my.y);g.fillStyle='rgba(70,213,230,.35)';g.beginPath();g.arc(mx,my2,20,0,7);g.fill();g.drawImage(blobImg(mp?mp[2]:0,'',mp?mp[9]:''),mx-17,my2-25,34,42);
+ if(!lob&&SN.sab){const f=MAP.fix[SN.sab.k],[x,y]=P(f.x,f.y);g.fillStyle='#ff4b3e';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#fff';g.fillText('!',x,y+1)}
+ if(lob){const[x,y]=P(MAP.spawn.x,MAP.spawn.y);g.fillStyle='#ffd23f';g.font='800 13px Inter, sans-serif';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText('★ Start',x,y-46);g.fillText('★ Start',x,y-46)}
+ else{const mp=meP(),[mx,my2]=P(my.x,my.y);g.fillStyle='rgba(70,213,230,.35)';g.beginPath();g.arc(mx,my2,20,0,7);g.fill();g.drawImage(blobImg(mp?mp[2]:0,'',mp?mp[9]:''),mx-17,my2-25,34,42)}
  c.onclick=()=>{sfx.click();closeModal()}}
 
 /* ---------- Aufgaben-Rahmen ---------- */
