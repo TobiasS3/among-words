@@ -157,7 +157,7 @@ const stopAlarm=()=>A.stop('fire');
 function closeAll(){closeModal();closeCams();stopAlarm();['mtov','ejov','endov','cdov','cine'].forEach(i=>$(i)&&$(i).remove());document.querySelectorAll('.splash,.cine').forEach(x=>x.remove())}
 
 /* ---------- Spielstart ---------- */
-function startGame(){closeAll();setScreen('play');resize();stats={r:0,w:0,mist:[]};G={bell:0,fire:0};fp=[];roleReveal();hudTasks();ventBar()}
+function startGame(){closeAll();setScreen('play');resize();stats={r:0,w:0,mist:[]};G={bell:0,fire:0};fp=[];tbSet(true);roleReveal();hudTasks();ventBar()}
 
 /* ---------- Kamera, Licht, Sicht ---------- */
 const cv=$('cv'),cx=cv.getContext('2d'),fogC=document.createElement('canvas'),fg=fogC.getContext('2d');let CW=0,CH=0,DPR=1,Z=1,cam={x:MAP.spawn.x,y:MAP.spawn.y},fx=[],shakeA=0,fp=[],fpT=0;
@@ -315,7 +315,7 @@ function hudTasks(){if(!SN)return;const wifi=SN.sab&&SN.sab.k==='wifi',imp=ME.ro
  $('tlTitle').textContent=(imp?'Tarn-Aufgaben':'Aufgaben')+(ME.tasks.length&&!imp?` ${ME.done.length}/${ME.tasks.length}`:'');
  const r2=ME.role2?`<li style="color:${ROLES2[ME.role2].c}">★ ${esc(ROLES2[ME.role2].n)}: ${esc(ROLES2[ME.role2].d)}</li>`:'';
  $('taskList').innerHTML=r2+(wifi?'<li>⚠ WLAN weg – Liste nicht verfügbar</li>':ME.tasks.map(id=>{const s=MAP.stations.find(q=>q.id===id);return`<li class="${ME.done.includes(id)?'ok':''}"><b>${esc(roomName(s.r))}</b> · ${esc(TASKNAMES[s.k])}</li>`}).join(''))+(imp?'<li style="color:#ff6b5e">Du bist Impostor – tu nur so!</li>':'')}
-const tbSet=c=>{$('taskBox').classList.toggle('closed',c);store.set('tbc',c)};tbSet(store.get('tbc',false));
+const tbSet=c=>$('taskBox').classList.toggle('closed',c);tbSet(true);
 $('tlTitle').parentElement.onclick=()=>{sfx.click();tbSet(!$('taskBox').classList.contains('closed'))};
 function ventBar(){const b=$('ventBar');if(!ME.vent||!SN||SN.ph!=='play'){b.classList.add('hide');return}const v=MAP.vents.find(q=>q.id===ME.vent);
  b.classList.remove('hide');b.innerHTML=`<small>Im Schacht · ${esc(roomName(v.r))}</small><div>${v.to.map(id=>{const n=MAP.vents.find(q=>q.id===id);const a=Math.atan2(n.y-v.y,n.x-v.x)*180/Math.PI;return`<button data-v="${id}"><i style="transform:rotate(${a}deg)">➜</i>${esc(roomName(n.r))}</button>`}).join('')}<button class="big" id="vOut">Raus</button></div>`;
