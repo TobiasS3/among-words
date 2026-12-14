@@ -48,7 +48,7 @@ $('snd').onclick=()=>{A.init();A.fx=!A.fx;store.set('fx',A.fx);soundBtns();sfx.c
 $('mus').onclick=()=>{A.init();A.music(!A.mu);store.set('mu',A.mu);soundBtns()};
 document.addEventListener('pointerdown',()=>{A.init();if(store.get('mu',false)&&!A.mu){A.music(true);soundBtns()}},{once:true});
 // Bildschirm: menu | lobby | play
-function setScreen(name){PH=name;const game=name!=='menu';$('scr').classList.toggle('hide',game);$('game').classList.toggle('hide',!game);
+function setScreen(name){if(PH&&PH!==name&&!RM){const f=document.createElement('div');f.className='scrfade';document.body.append(f);setTimeout(()=>f.remove(),600)}PH=name;const game=name!=='menu';$('scr').classList.toggle('hide',game);$('game').classList.toggle('hide',!game);
  document.querySelectorAll('.hud').forEach(h=>h.classList.toggle('hide',!game||(h.dataset.ph&&h.dataset.ph!==name)));document.body.classList.toggle('inlobby',name==='lobby')}
 
 /* ---------- Menü ---------- */
@@ -188,9 +188,13 @@ function interp(o,rt){const b=o.buf;if(!b.length)return;let i=b.length-1;while(i
  if(i===0||rt>=b[b.length-1].t){const s=rt>=b[b.length-1].t?b[b.length-1]:b[0];o.x+=(s.x-o.x)*.35;o.y+=(s.y-o.y)*.35;return}
  const a=b[i-1],c=b[i],f=(rt-a.t)/((c.t-a.t)||1);o.x=a.x+(c.x-a.x)*f;o.y=a.y+(c.y-a.y)*f}
 function edgeArrow(g,sx,sy,col,label){const m=38;if(sx>m&&sx<CW-m&&sy>m+60&&sy<CH-m)return false;
- const cxs=CW/2,cys=CH/2,dx=sx-cxs,dy=sy-cys,k=Math.min((CW/2-m)/Math.abs(dx||1e-6),(CH/2-m-30)/Math.abs(dy||1e-6)),ax=cxs+dx*k,ay=cys+dy*k+15,a=Math.atan2(dy,dx);
- g.save();g.translate(ax,ay);g.fillStyle='rgba(8,10,16,.7)';g.beginPath();g.arc(0,0,20,0,7);g.fill();g.rotate(a);g.fillStyle=col;g.beginPath();g.moveTo(14,0);g.lineTo(-7,-10);g.lineTo(-3,0);g.lineTo(-7,10);g.closePath();g.fill();g.restore();
- if(label){g.font='700 11px Inter, sans-serif';g.fillStyle=col;g.textAlign='center';g.fillText(label,ax,ay+32)}return true}
+ const cxs=CW/2,cys=CH/2,dx=sx-cxs,dy=sy-cys,k=Math.min((CW/2-m)/Math.abs(dx||1e-6),(CH/2-m-30)/Math.abs(dy||1e-6)),a=Math.atan2(dy,dx);let ax=cxs+dx*k,ay=cys+dy*k+15;
+ // nicht unter die Aktions-Knöpfe oder die Aufgabenliste legen
+ const now=performance.now();if(!edgeArrow.t||now-edgeArrow.t>500){edgeArrow.t=now;edgeArrow.rs=['acts','taskBox'].map(id=>{const e=$(id);const r=e&&e.getBoundingClientRect();return r&&r.width>0&&!e.classList.contains('hide')&&getComputedStyle(e).display!=='none'?r:null}).filter(Boolean)}
+ for(const r of edgeArrow.rs){if(ax>r.left-30&&ax<r.right+30&&ay>r.top-30&&ay<r.bottom+40){const toL=Math.abs(ax-(r.left-34)),toR=Math.abs(ax-(r.right+34)),toT=Math.abs(ay-(r.top-34)),toB=Math.abs(ay-(r.bottom+44));const mn=Math.min(r.left>CW/2?toL:1e9,r.right<CW/2?toR:1e9,r.top>CH/2?toT:1e9,r.bottom<CH/2?toB:1e9);if(mn===toL)ax=r.left-34;else if(mn===toR)ax=r.right+34;else if(mn===toT)ay=r.top-34;else ay=r.bottom+44}}
+
+ const pu=1+Math.sin(now/260)*.06;g.save();g.translate(ax,ay);g.scale(pu,pu);g.fillStyle='rgba(8,10,16,.78)';g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(0,0,20,0,7);g.fill();g.globalAlpha=.6;g.stroke();g.globalAlpha=1;g.rotate(a);g.shadowColor=col;g.shadowBlur=10;g.fillStyle=col;g.beginPath();g.moveTo(14,0);g.lineTo(-7,-10);g.lineTo(-3,0);g.lineTo(-7,10);g.closePath();g.fill();g.restore();
+ if(label){g.font='800 11px Inter, sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(label,ax,ay+33);g.fillStyle=col;g.fillText(label,ax,ay+33)}return true}
 function drawVent(g,v,t,hi){g.fillStyle='rgba(0,0,0,.35)';rrect(g,v.x-30,v.y-16,60,34,6);g.fill();g.fillStyle='#5a6378';rrect(g,v.x-28,v.y-18,56,32,6);g.fill();g.fillStyle='#2a303d';for(let i=0;i<5;i++)g.fillRect(v.x-22,v.y-13+i*6,44,3);
  if(hi){g.strokeStyle=`rgba(255,75,62,${.5+.5*Math.sin(t/200)})`;g.lineWidth=3;rrect(g,v.x-32,v.y-22,64,40,8);g.stroke()}}
 
@@ -447,5 +451,5 @@ function endUI(){closeModal();closeCams();$('mtov')&&$('mtov').remove();const E=
  animateXP(res)}
 
 /* ---------- Los geht's ---------- */
-const mk=()=>{if(!MAPC)MAPC=buildMap()};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{MAPC=null;mk()});setTimeout(mk,1500);
+const mk=()=>{if(!MAPC)MAPC=buildMap()};if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('34px "Lilita One"'),document.fonts.load('700 16px Inter')]).then(()=>{MAPC=null;mk()}).catch(()=>{});setTimeout(mk,1500);
 soundBtns();showMenu();

@@ -37,10 +37,10 @@ function buildMap(){const c=document.createElement('canvas');c.width=MAP.W;c.hei
  for(const h of MAP.halls)wall(h,(a,b)=>{for(let x=a+10;x<b-44;x+=46){const col=['#3d6fb5','#c0503a','#3e8e5c','#b59a3d'][Math.floor(x/46)%4];rr(x,h.y+4,42,WH-10,3,col);rect(x+3,h.y+8,36,3,'rgba(255,255,255,.2)');rect(x+18,h.y+16,6,10,'rgba(0,0,0,.35)');for(let k=0;k<3;k++)rect(x+8,h.y+26+k*3,26,1,'rgba(0,0,0,.3)')}});
  for(const r of MAP.rooms){wall(r,(a,b)=>{if(r.y<200){for(let x=a+20;x<b-70;x+=110)win(x,r.y,60)}
   else if(r.id==='aula'){const gr=g.createLinearGradient(0,r.y,0,r.y+WH);gr.addColorStop(0,'#8a1d26');gr.addColorStop(1,'#5a1018');g.fillStyle=gr;g.fillRect(a,r.y,b-a,WH);for(let x=a;x<b;x+=22)rect(x,r.y,8,WH,'rgba(0,0,0,.18)')}
-  else if(r.id==='kla'){rr(Math.max(a,r.x+110),r.y+5,Math.min(260,b-a-20),WH-14,3,'#7a5a3a');rr(Math.max(a,r.x+114),r.y+8,Math.min(252,b-a-28),WH-20,2,'#1f4a34');g.fillStyle='#ffffffaa';g.font='14px "Chakra Petch",sans-serif';g.fillText('Metapher ≠ Vergleich',Math.max(a,r.x+124),r.y+28)}
+  else if(r.id==='kla'){rr(Math.max(a,r.x+110),r.y+5,Math.min(260,b-a-20),WH-14,3,'#7a5a3a');rr(Math.max(a,r.x+114),r.y+8,Math.min(252,b-a-28),WH-20,2,'#1f4a34');g.fillStyle='#ffffffaa';g.font='14px "Lilita One",sans-serif';g.fillText('Metapher ≠ Vergleich',Math.max(a,r.x+124),r.y+28)}
   else if(r.id==='chem'){for(let i=0;i<9;i++)for(let j=0;j<3;j++)rect(Math.max(a,r.x+120)+i*18,r.y+8+j*9,15,7,['#ff8a3d','#46d5e6','#b4e04a'][j])}
   else if(r.id==='elab'){for(let x=a+30;x<b-60;x+=140){rr(x,r.y+6,90,WH-14,3,'#1b4a2f');g.strokeStyle='#d4b03a';g.lineWidth=2;g.beginPath();g.moveTo(x+8,r.y+14);g.lineTo(x+40,r.y+14);g.lineTo(x+40,r.y+28);g.lineTo(x+80,r.y+28);g.stroke();g.fillStyle='#d4b03a';g.beginPath();g.arc(x+8,r.y+14,3,0,7);g.arc(x+80,r.y+28,3,0,7);g.fill()}}
-  else if(r.id==='pruef'){if(b-a<200)return;const w=Math.min(190,b-a-30),x=a+15;rr(x,r.y+6,w,WH-14,4,'#f4f1e8');g.fillStyle='#c0392b';g.font='700 16px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('RUHE – PRÜFUNG!',x+w/2,r.y+22);g.textAlign='left';g.textBaseline='alphabetic'}
+  else if(r.id==='pruef'){if(b-a<200)return;const w=Math.min(190,b-a-30),x=a+15;rr(x,r.y+6,w,WH-14,4,'#f4f1e8');g.fillStyle='#c0392b';g.font='700 16px "Lilita One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('RUHE – PRÜFUNG!',x+w/2,r.y+22);g.textAlign='left';g.textBaseline='alphabetic'}
   else if(r.id==='kan'){rr(b-70,r.y+2,50,WH-4,4,'#c0503a');rect(b-62,r.y+8,34,18,'#1d2533')}
   else{for(let x=a+40;x<b-80;x+=160)rr(x,r.y+8,50,WH-18,3,['#ffd23f','#46d5e6','#ff5fa2','#7cdb6b'][Math.floor(R()*4)])}
   if(r.id!=='aula'&&r.x+r.w-40>a+12&&r.x+r.w-40<b-12){g.fillStyle='#eee';g.beginPath();g.arc(Math.min(b-30,r.x+r.w-40),r.y+22,10,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=2;g.beginPath();g.moveTo(Math.min(b-30,r.x+r.w-40),r.y+22);g.lineTo(Math.min(b-30,r.x+r.w-40),r.y+15);g.moveTo(Math.min(b-30,r.x+r.w-40),r.y+22);g.lineTo(Math.min(b-30,r.x+r.w-40)+5,r.y+24);g.stroke()}})}
@@ -77,7 +77,7 @@ function buildMap(){const c=document.createElement('canvas');c.width=MAP.W;c.hei
  for(const s of MAP.stations){box(s.x-26,s.y-20,52,40,'#2b3446',8);rr(s.x-18,s.y-13,36,20,4,'#0f1620');rr(s.x-15,s.y-10,30,14,3,'#46d5e655');rect(s.x-8,s.y+11,16,4,'#ffd23f')}
  for(const k in MAP.fix){const f=MAP.fix[k];box(f.x-26,f.y-26,52,52,k==='fire'?'#a0231b':'#4a5366',8);g.fillStyle='#fff';g.font='bold 26px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k==='fire'?'!':k==='light'?'⚡':'≋',f.x,f.y+2)}
  // Raumnamen auf dem Boden
- g.textAlign='left';g.textBaseline='alphabetic';g.font='700 34px "Chakra Petch", sans-serif';
+ g.textAlign='left';g.textBaseline='alphabetic';g.font='700 34px "Lilita One", sans-serif';
  for(const r of MAP.rooms){g.fillStyle='rgba(0,0,0,.22)';g.fillText(r.n.toUpperCase(),r.x+22,r.y+r.h-22);g.fillStyle='rgba(255,255,255,.2)';g.fillText(r.n.toUpperCase(),r.x+20,r.y+r.h-24)}
  return c}
 
