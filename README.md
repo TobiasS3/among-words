@@ -18,7 +18,7 @@ Among Words ist ein 2D-Multiplayer-Partyspiel für bis zu 20 Spieler zum Stilmit
 - **Crew:** In jedem Raum der Schule erledigt ihr Stilmittel-Minispiele. Wenn alle Aufgaben erledigt sind, gewinnt die Crew.
 - **Impostor:** Er schaltet heimlich aus, sabotiert (Stromausfall, WLAN weg, Feueralarm, Türen schließen) und kriecht durch Lüftungsschächte.
 - **Detektiv:** Sieht die frischen Fußspuren aller Spieler.
-- **Lehrer:** Kann einmal pro Runde jemanden beschützen.
+- **Lehrer:** Kann einmal pro Runde jemanden 30 Sekunden lang beschützen.
 - **Ingenieur:** Kann wie der Impostor durch die Lüftungsschächte kriechen.
 - **Elektrotechniker:** Sieht immer, wie viele Spieler noch leben.
 - **Abklingzeit:** Läuft sie noch, kann der Impostor einmal eine schnelle Aufgabe lösen. Richtig = Abklingzeit halbiert, falsch = 5 s länger.

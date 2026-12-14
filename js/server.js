@@ -23,7 +23,7 @@ const need=()=>Math.max(3,SV.set.imp*2+1);
 
 function sendMe(id){const p=SV.players[id];if(!p)return;const t=now();
  NET.send(id,{t:'me',id,role:p.role,role2:p.role2,team:p.role==='imp'?plist().filter(q=>q.role==='imp'&&q.id!==id).map(q=>q.id):[],tasks:p.tasks,done:p.done,
-  kcd:Math.max(0,p.kcd-t),kcdUsed:p.kcdUsed?1:0,scd:Math.max(0,SV.sabCd-t),dcd:Math.max(0,SV.dcd-t),bells:p.bells,vent:p.vent,prot:p.role2==='tea'&&!p.protUsed?1:0,shield:p.shield?1:0})}
+  kcd:Math.max(0,p.kcd-t),kcdUsed:p.kcdUsed?1:0,scd:Math.max(0,SV.sabCd-t),dcd:Math.max(0,SV.dcd-t),bells:p.bells,vent:p.vent,prot:p.role2==='tea'&&!p.protUsed?1:0,shield:p.shield&&p.shield>t?1:0})}
 const svEv=e=>NET.all(Object.assign({t:'ev'},e));
 const impsMe=()=>plist().filter(q=>q.role==='imp').forEach(q=>sendMe(q.id));
 
@@ -44,7 +44,7 @@ case'stat':if(p){p.right=+m.r||0;p.wrong=+m.w||0}break;
 case'kill':{const v=SV.players[m.v];if(!p||!v||SV.ph!=='play'||p.role!=='imp'||!p.alive||p.vent||!v.alive||v.role!=='crew'||v.vent)return;
  if(t<p.kcd){NET.send(id,{t:'ev',k:'toast',x:'Noch '+Math.ceil((p.kcd-t)/1000)+' s Abklingzeit.'});sendMe(id);return}
  if(dist(p,v)>R.kill*2.2){NET.send(id,{t:'ev',k:'toast',x:'Zu weit weg – geh näher hin!'});return}
- if(v.shield){v.shield=false;p.kcd=t+10000;const tea=plist().find(q=>q.role2==='tea'&&q.protWho===v.id);if(tea){tea.saved=1;NET.send(tea.id,{t:'ev',k:'saved',x:v.n})}
+ if(v.shield&&v.shield>t){v.shield=false;p.kcd=t+10000;const tea=plist().find(q=>q.role2==='tea'&&q.protWho===v.id);if(tea){tea.saved=1;NET.send(tea.id,{t:'ev',k:'saved',x:v.n})}
   NET.send(id,{t:'ev',k:'shielded',x:v.n});NET.send(v.id,{t:'ev',k:'protected'});sendMe(id);sendMe(v.id);return}
  v.alive=false;SV.bodies.push({id:v.id,x:v.x,y:v.y,c:v.c,h:v.h});p.kcd=t+SV.set.kcd*1000;p.kcdUsed=false;p.kills++;
  p.x=v.x;p.y=v.y;NET.send(v.id,{t:'ev',k:'killed',by:p.c,bh:p.h});NET.send(id,{t:'ev',k:'kill',x:v.x,y:v.y});sendMe(id);sendMe(v.id);svCheck();break}
@@ -67,7 +67,7 @@ case'vent':{if(!p||!(p.role==='imp'||p.role2==='eng')||!p.alive||SV.ph!=='play'|
  else if(m.a==='out'&&p.vent){const v=ventById(p.vent);p.vent=null;svEv({k:'vent',v:v.id,a:'out'})}
  sendMe(id);break}
 case'protect':{const v=SV.players[m.v];if(!p||!v||p.role2!=='tea'||!p.alive||p.protUsed||!v.alive||v.id===id||SV.ph!=='play'||dist(p,v)>R.prot*1.6)return;
- v.shield=true;p.protUsed=true;p.protWho=v.id;NET.send(id,{t:'ev',k:'toast',x:v.n+' ist bis zum nächsten Meeting beschützt.'});sendMe(id);break}
+ v.shield=t+30000;p.protUsed=true;p.protWho=v.id;NET.send(id,{t:'ev',k:'toast',x:v.n+' ist jetzt 30 Sekunden beschützt.'});sendMe(v.id);sendMe(id);break}
 case'cam':if(p){if(m.on&&SV.ph==='play'&&p.alive)SV.watch[id]=1;else delete SV.watch[id]}break;
 case'vote':if(p&&p.alive&&SV.ph==='meeting'&&SV.mt.st==='vote'&&!(id in SV.mt.votes)&&(m.v==='skip'||(SV.players[m.v]&&SV.players[m.v].alive))){SV.mt.votes[id]=m.v;svEv({k:'voted'});
  if(plist().filter(q=>q.alive).every(q=>q.id in SV.mt.votes))svTally()}break;
@@ -114,6 +114,7 @@ function prog(){const crew=plist().filter(p=>p.role==='crew'),total=crew.length*
 const scoreList=()=>Object.entries(SV.score).map(([n,s])=>[n,s.c,s.h,s.pts,s.wins,s.games]).sort((a,b)=>b[3]-a[3]);
 
 function svTick(){const t=now(),S=SV.set;
+ for(const p of plist())if(p.shield&&p.shield<=t){p.shield=false;sendMe(p.id)}
  if(SV.ph==='count'&&t>=SV.cnt)svStart();
  if(SV.ph==='play'&&SV.sab&&SV.sab.k==='fire'&&t>SV.sab.until){svEnd('imp','Der Feueralarm wurde nicht rechtzeitig gestoppt!')}
  for(const r in SV.doors)if(t>=SV.doors[r])delete SV.doors[r];

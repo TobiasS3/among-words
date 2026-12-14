@@ -87,7 +87,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:#0b0d14cc;border:1
 #stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#ffffff55;box-shadow:0 0 20px #46d5e655}
 #arrows{position:fixed;inset:0;z-index:2;pointer-events:none}
 /* Overlays */
-.ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:#05070bcc;backdrop-filter:blur(3px);overflow-y:auto}
+.ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:#05070bcc;overflow-y:auto}
 .box{width:min(560px,100%);background:#141925;border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 60px #000a;animation:pop .35s cubic-bezier(.2,1.5,.4,1) both;max-height:100%;overflow-y:auto}
 .box .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .box .head small{color:var(--yel);font-weight:700}
@@ -488,7 +488,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 
 .panel{border-radius:20px}
 .box{border-radius:24px;animation:boxin .42s var(--ease) both}
 @keyframes boxin{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
-.ov{background:radial-gradient(circle at 50% 40%,rgba(10,14,28,.55),rgba(3,5,10,.85));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:ovin .25s ease both}
+.ov{background:radial-gradient(circle at 50% 40%,rgba(10,14,28,.72),rgba(3,5,10,.9));animation:ovin .25s ease both}
 @keyframes ovin{from{opacity:0}}
 .box .head small{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .box .head h2{font-size:24px}
@@ -509,7 +509,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 
 .menu>*:nth-child(2){animation-delay:.06s}.menu>*:nth-child(3){animation-delay:.12s}.menu>*:nth-child(4){animation-delay:.18s}.menu>*:nth-child(5){animation-delay:.24s}.menu>*:nth-child(n+6){animation-delay:.3s}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 .logo{position:relative}
-.logo::before{content:"";position:absolute;left:50%;top:55%;width:120%;height:140%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,75,62,.28),transparent);filter:blur(10px);z-index:-1;animation:breathe 4s ease-in-out infinite}
+.logo::before{content:"";position:absolute;left:50%;top:55%;width:120%;height:140%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,75,62,.28),transparent);z-index:-1;animation:breathe 4s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.55;transform:translate(-50%,-50%) scale(1.08)}}
 .logo small{font-family:"Lilita One";font-size:clamp(24px,7vw,34px);color:var(--cy);letter-spacing:.06em;text-shadow:0 3px 0 #155a64,0 0 24px rgba(70,213,230,.5)}
 .logo b{font-family:"Lilita One";font-weight:400;font-size:clamp(64px,19vw,112px);letter-spacing:.02em;color:#fff;
@@ -537,7 +537,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 
  .menu .logo b{font-size:clamp(60px,21vh,120px)}.menu .logo small{font-size:clamp(24px,8vh,40px)}
  .menu .panel h2{font-size:17px;margin-bottom:6px}
  .menu .profile{padding:8px 10px}.menu .pblob svg{width:56px;height:auto}.menu .pblob{padding:4px 8px 2px}
- .wrap.menu{padding-top:44px;row-gap:8px}.scr:has(.menu){padding-top:8px;padding-bottom:8px}
+ .wrap.menu{padding-top:54px;row-gap:8px}.scr:has(.menu){padding-top:8px;padding-bottom:8px}
  .menu .panel:not(.profile){padding:10px}.menu .panel:not(.profile) h2{display:none}
  .menu .pinfo{gap:6px}.menu .pinfo input{min-height:42px;padding:8px 12px}.menu #achb{min-height:34px}
  .menu>.big{min-height:52px}
@@ -572,7 +572,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 
 #game::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.45) 100%);z-index:1}
 
 /* ---------- Lobby ---------- */
-.lb-code{background:var(--glass)!important;border:1px solid var(--edge)!important;backdrop-filter:blur(10px)}
+.lb-code{background:var(--glass)!important;border:1px solid var(--edge)!important}
 .lb-code b{font-family:"Lilita One";font-weight:400;font-size:36px;text-shadow:0 3px 0 #8a6d12,0 0 20px rgba(255,210,63,.4)}
 
 /* ---------- Aufgaben-Fenster im Querformat: Antworten zweispaltig ---------- */
@@ -601,8 +601,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 
 .lb-bar button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #0a0e18}
 #lbLeave{background:linear-gradient(180deg,#4a2a2e,#2a181b)!important}
 .lb-info,.lb-wait{background:var(--glass);border:1px solid var(--edge);box-shadow:0 6px 16px rgba(0,0,0,.35)}
-#lbGo{animation:gopulse 2s ease-in-out infinite}
-@keyframes gopulse{50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 0 #9d2219,0 0 40px rgba(255,75,62,.65)}}
+#lbGo:not(:disabled){animation:gopulse 1.6s ease-in-out infinite}
+@keyframes gopulse{50%{transform:scale(1.04)}}
 .rank div{background:linear-gradient(180deg,#1d2539,#141a29);border:1px solid rgba(255,255,255,.06)}
 @media (orientation:landscape) and (max-height:560px){
  .lb-bar{grid-template-columns:1fr 1fr;width:min(300px,42vw);gap:6px;bottom:max(84px,calc(env(safe-area-inset-bottom) + 78px))}
@@ -615,3 +615,47 @@ input:focus,textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 
  .mapov #mapx{min-height:40px;font-size:17px;padding:4px 24px}
 }
 .ib svg{pointer-events:none}
+#roomTag.empty{display:none}
+
+/* ---------- Nichts darf sich überlappen oder abgeschnitten werden ---------- */
+/* Aktions-Knöpfe: Text passt immer, Abklingzeit deckt den Text sauber ab */
+.act{font-size:clamp(11px,3.1vw,14px);letter-spacing:0;white-space:nowrap}
+.act.kill{font-size:clamp(10px,2.75vw,13px)}
+.act .cd{background:radial-gradient(circle at 50% 30%,#2a3148,#0e121c);font-family:"Lilita One";font-size:clamp(24px,7vw,32px);color:#fff;z-index:2}
+.act.kill .cd{background:radial-gradient(circle at 50% 30%,#4a1a16,#1a0807)}
+.act.kill.canreset .cd::after{bottom:auto;top:calc(100% - 4px);left:50%;transform:translateX(-50%);background:var(--yel);color:#1b1200;font-family:"Lilita One";font-size:11px;padding:1px 8px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 0 #a8851a}
+.act.kill.canreset .cd{overflow:visible}
+/* Kabel & Gruppen: lange Stilmittel-Namen dürfen umbrechen */
+.wl button,.wr button{white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+.wl button{font-size:clamp(13px,3.6vw,16px)}
+.bins3 b,.abin b{white-space:normal;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
+.chips button,.opts button,.vgrid button,.labels button,.textblk button{white-space:normal;overflow-wrap:anywhere}
+/* Chat-Zähler im Meeting innerhalb des Knopfs */
+.mtabs i{top:4px;right:6px}
+/* Menü hochkant: Platz für die Sound-Knöpfe oben und die Figuren-Parade unten */
+@media (orientation:portrait),(min-height:561px){
+ .wrap.menu{padding-top:max(56px,calc(env(safe-area-inset-top) + 48px));padding-bottom:110px}
+}
+/* Schmale Handys: Lobby-Leiste oben kompakter, damit nichts unter die Sound-Knöpfe rutscht */
+@media (max-width:420px){
+ .lb-code{padding:3px 10px}.lb-code b{font-size:26px;letter-spacing:.1em}.lb-code small{font-size:10px}
+ .lb-top{gap:6px}.lb-top .ib{width:40px;height:40px;min-height:40px}
+ #sndBox .ib{width:40px;height:40px;min-height:40px}
+}
+/* Eingeklappte Aufgabenliste: Titel bleibt in einer Zeile */
+#taskBox.closed{max-width:none;width:auto}
+#taskBox b{white-space:nowrap;gap:10px}
+/* Figuren-Parade im Menü läuft unter dem Inhalt statt darüber */
+.scr:has(.parade){display:flex;flex-direction:column}
+.scr:has(.parade)>.wrap{min-height:0;flex:1 0 auto;width:100%}
+.parade{position:relative;flex:none;height:84px;margin:6px -16px calc(-1 * max(20px,env(safe-area-inset-bottom)));z-index:0}
+@media (orientation:portrait),(min-height:561px){.wrap.menu{padding-bottom:0}}
+/* Raum-Name: hochkant oben rechts unter den Knöpfen, damit er nicht unter „Melden“ liegt */
+@media (orientation:portrait){
+ #roomTag{left:auto;right:max(10px,env(safe-area-inset-right));transform:none;bottom:auto;top:max(62px,calc(env(safe-area-inset-top) + 56px));font-size:14px;padding:4px 12px}
+}
+.hbtns,.hbtns .ib,#sndBox .ib{flex:none}
+#hudTop #taskBox{min-width:0;max-width:calc(100vw - 170px)}
+.rc .tx,.rc .lab{overflow-wrap:anywhere;max-width:100%}
+.mem span{overflow-wrap:anywhere;hyphens:auto}@media (orientation:landscape) and (max-height:560px){.mem{min-height:64px;font-size:12px}}
+.act.kill.canreset .cd{background:radial-gradient(circle at 50% 30%,#4a1a16,#1a0807);box-shadow:inset 0 0 0 3px #ffd23f88}

@@ -47,7 +47,7 @@ function closeCams(){if(modal&&modal.cams)closeModal()}
 function drawCam(cv2,c,t){if(!cv2||!MAPC)return;const w=cv2.clientWidth,h=Math.round(w*c.h/c.w);if(cv2.width!==w*DPR){cv2.width=w*DPR;cv2.height=h*DPR;cv2.style.height=h+'px'}
  const g=cv2.getContext('2d'),s=w/c.w,x0=c.x-c.w/2,y0=c.y-c.h/2;g.setTransform(DPR,0,0,DPR,0,0);
  if(SN.sab&&SN.sab.k==='wifi'){for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'#222':'#888';g.fillRect(Math.random()*w,Math.random()*h,3,3)}g.fillStyle='#fff';g.font='700 14px Inter';g.textAlign='center';g.fillText('KEIN SIGNAL',w/2,h/2);return}
- g.drawImage(MAPC,x0,y0,c.w,c.h,0,0,w,h);
+ drawMapPart(g,x0,y0,c.w,c.h,0,0,s);
  for(const b of SN.bo){if(b[1]<x0||b[1]>x0+c.w||b[2]<y0||b[2]>y0+c.h)continue;const im=blobImg(b[3],'x',b[4]);g.save();g.translate((b[1]-x0)*s,(b[2]-y0)*s);g.rotate(Math.PI/2.1);if(im.complete)g.drawImage(im,-38*s,-47*s,76*s,94*s);g.restore()}
  for(const p of SN.pl){if(!p[7]||!p[8]||p[11])continue;const o=p[0]===ME.id?my:others[p[0]];if(!o||o.x<x0||o.x>x0+c.w||o.y<y0||o.y>y0+c.h)continue;const im=blobImg(p[2],'',p[9]);if(im.complete)g.drawImage(im,(o.x-x0-44)*s,(o.y-y0-101)*s,88*s,109*s)}
  g.fillStyle='rgba(70,213,230,.06)';g.fillRect(0,0,w,h);for(let y=(t/40)%4;y<h;y+=4){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,y,w,1.5)}
