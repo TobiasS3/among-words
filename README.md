@@ -23,6 +23,7 @@ Among Words ist ein 2D-Multiplayer-Partyspiel für bis zu 20 Spieler zum Stilmit
 - **Elektrotechniker:** Sieht immer, wie viele Spieler noch leben.
 - **Abklingzeit:** Läuft sie noch, kann der Impostor einmal eine schnelle Aufgabe lösen. Richtig = Abklingzeit halbiert, falsch = 5 s länger.
 - **Melden:** Wer eine Leiche meldet, muss vorher eine schnelle Frage richtig beantworten.
+- **Sabotage:** Auch der Impostor muss vor jeder Sabotage eine Frage richtig beantworten, sonst scheitert sie.
 - **Tipps:** Jede Aufgabe hat einen Tipp-Knopf (außer der Prüfung).
 - **Überwachung:** In der Direktion sieht man vier Kameras live. Solange jemand zuschaut, blinken sie rot.
 - **Melden & Glocke:** Wer eine ausgeschaltete Figur findet, meldet sie. Mit der Schulglocke in der Aula ruft man ein Notfall-Meeting ein.

@@ -333,7 +333,7 @@ on('bSab',()=>{if(modal)return;const t=Date.now(),scd=Math.ceil((ME.scdUntil-t)/
  ${sabOk?'':`<p class="mut" style="margin:6px 0 0">${SN.sab?'Es läuft schon eine Sabotage.':'Wieder bereit in '+scd+' s.'}</p>`}
  <h3 style="margin:14px 0 6px">Türen schließen (12 s)${dcd>0?` · bereit in ${dcd} s`:''}</h3><div class="chips">${rooms.map(r=>`<button data-r="${r.id}" ${dcd>0?'disabled':''}>${esc(r.n)}</button>`).join('')}</div>`);
  d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{NET.up({t:'doors',r:b.dataset.r});closeModal()});
- d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeModal();if(SN.set.killq)miniQuiz('Sabotage: '+SABS[k].n,'Erst die Frage, dann die Sabotage!',ok=>{if(ok)NET.up({t:'sab',k});else{NET.up({t:'sabfail'});toast('Falsch! Sabotage gescheitert.')}});else NET.up({t:'sab',k})})});
+ d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeModal();miniQuiz('Sabotage: '+SABS[k].n,'Erst die Frage, dann die Sabotage!',ok=>{if(ok)NET.up({t:'sab',k});else{NET.up({t:'sabfail'});toast('Falsch! Sabotage gescheitert.')}})})});
 on('bMap',showMap);
 
 function showMap(){if(modal)return;closeModal();const d=document.createElement('div');d.className='ov mapov';d.id='modal';modal={el:d};
