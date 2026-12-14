@@ -614,3 +614,4 @@ input:focus,textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 
  .mapov .mapwrap{gap:6px}.mapov .maplegend{font-size:12px;gap:4px 12px}
  .mapov #mapx{min-height:40px;font-size:17px;padding:4px 24px}
 }
+.ib svg{pointer-events:none}
