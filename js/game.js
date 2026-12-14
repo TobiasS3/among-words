@@ -106,7 +106,7 @@ function lobbyHud(){const s=SN,host=amHost(),n=s.pl.length,need=Math.max(3,s.set
  $('lbCode').textContent=code;$('lbInfo').textContent=`${n}/20 Spieler`+(n<need?` · noch ${need-n} nötig`:' · bereit!');
  const go=$('lbGo');go.classList.toggle('hide',!host);go.disabled=n<need||s.ph==='count';$('lbWait').classList.toggle('hide',host)}
 on('lbCopy',()=>{const link=location.origin+location.pathname+'?code='+code+(NET.mode==='local'?'&local':NET.mode==='peer'?'&p2p':'');try{navigator.clipboard.writeText(link).then(()=>toast('Link kopiert! Schick ihn deinen Mitspielern.'),()=>toast(link,6000))}catch(e){toast(link,6000)}});
-on('lbMap',()=>showMap());on('lbLook',()=>openWardrobe(true));on('lbSet',openSettings);on('lbRank',()=>openRank());on('lbLeave',leave);on('lbGo',()=>NET.up({t:'start'}));
+on('lbMap',()=>showMap());on('lbMapI',()=>showMap());on('lbLook',()=>openWardrobe(true));on('lbSet',openSettings);on('lbRank',()=>openRank());on('lbLeave',leave);on('lbGo',()=>NET.up({t:'start'}));
 function openSettings(){const host=amHost(),d=openBox('Lobby','Einstellungen'+(host?'':' (nur der Host kann ändern)'));
  $('mb').innerHTML=`<div class="set">${SETS.map(([k,l,o])=>`<div class="r"><span>${l}</span><div class="seg ${host?'':'ro'}" data-k="${k}">${o.map(([v,t])=>`<button data-v="${v}" class="${SN.set[k]==v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')}</div>`;
  if(host)d.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx.click();NET.up({t:'set',k:g.dataset.k,v:+b.dataset.v});g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}))}
@@ -280,7 +280,7 @@ joy.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let dx=e.clie
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;input.x=0;input.y=0;stick.style.display='none'};
 joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;
- if(PH!=='play'||modal)return;if(k==='e'||k===' ')$('bUse').click();if(k==='r')$('bRep').click();if(k==='q')$('bKill').click();if(k==='f')$('bSab').click();if(k==='m')$('bMap').click()});
+ if(k==='m'&&inLobby()&&!modal){showMap();return}if(PH!=='play'||modal)return;if(k==='e'||k===' ')$('bUse').click();if(k==='r')$('bRep').click();if(k==='q')$('bKill').click();if(k==='f')$('bSab').click();if(k==='m')$('bMap').click()});
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
 addEventListener('blur',()=>{keys={};input.x=0;input.y=0});
 
