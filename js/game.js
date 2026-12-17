@@ -47,7 +47,11 @@ const on=(id,f)=>{const e=$(id);if(e)e.onclick=ev=>{A.init();sfx.click();f(ev)}}
 function soundBtns(){$('snd').classList.toggle('off',!A.fx);$('mus').classList.toggle('off',!A.mu)}
 $('snd').onclick=()=>{A.init();A.fx=!A.fx;store.set('fx',A.fx);soundBtns();sfx.click()};
 $('mus').onclick=()=>{A.init();A.music(!A.mu);store.set('mu',A.mu);soundBtns()};
-document.addEventListener('pointerdown',()=>{A.init();if(store.get('mu',false)&&!A.mu){A.music(true);soundBtns()}},{once:true});
+let audioStarted=false;
+// iPhone/iPad: Ton erst nach dem ersten Antippen, und nach dem Zurückkehren in den Browser wieder aufwecken
+document.addEventListener('pointerdown',()=>{A.init();if(!audioStarted){audioStarted=true;if(store.get('mu',false)&&!A.mu){A.music(true);soundBtns()}}});
+document.addEventListener('touchend',()=>A.init(),{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.ctx&&A.ctx.state!=='running'){try{A.ctx.resume()}catch(e){}}lt=performance.now()});
 // Bildschirm: menu | lobby | play
 function setScreen(name){if(PH&&PH!==name&&!RM){const f=document.createElement('div');f.className='scrfade';document.body.append(f);setTimeout(()=>f.remove(),600)}PH=name;const game=name!=='menu';$('scr').classList.toggle('hide',game);$('game').classList.toggle('hide',!game);
  document.querySelectorAll('.hud').forEach(h=>h.classList.toggle('hide',!game||!!(h.dataset.ph&&h.dataset.ph!==name)));document.body.classList.toggle('inlobby',name==='lobby')}
@@ -99,8 +103,8 @@ const SETS=[['imp','Impostors',[[1,'1'],[2,'2'],[3,'3'],[4,'4']]],['kcd','Aussch
 ['tasks','Aufgaben pro Spieler',[[3,'3'],[4,'4'],[5,'5'],[6,'6']]],['lvl','Schwierigkeit',[[1,'Leicht'],[2,'Mittel'],[3,'Schwer']]],
 ['vis','Sicht der Crew',[[1,'klein'],[2,'normal'],[3,'groß']]],['spd','Lauftempo',[[1,'langsam'],[2,'normal'],[3,'schnell']]],
 ['bells','Notfall-Glocke pro Spieler',[[0,'0'],[1,'1'],[2,'2']]],['det','Rolle: Detektiv',[[1,'an'],[0,'aus']]],['tea','Rolle: Lehrer',[[1,'an'],[0,'aus']]],
-['eng','Rolle: Ingenieur',[[1,'an'],[0,'aus']]],['elec','Rolle: Elektrotechniker',[[1,'an'],[0,'aus']]],
-['vents','Lüftungsschächte',[[1,'an'],[0,'aus']]],['sab','Sabotage',[[1,'an'],[0,'aus']]],['killq','Impostor-Quiz vorm Ausschalten',[[0,'aus'],[1,'an']]],
+['eng','Rolle: Ingenieur',[[1,'an'],[0,'aus']]],['elec','Rolle: Elektrotechniker',[[1,'an'],[0,'aus']]],['prf','Impostor-Rolle: Prüfer',[[1,'an'],[0,'aus']]],
+['vents','Lüftungsschächte',[[1,'an'],[0,'aus']]],['sab','Sabotage',[[1,'an'],[0,'aus']]],['killq','Frage vorm Ausschalten',[[1,'an'],[0,'aus']]],
 ['confirm','Rolle beim Rauswurf zeigen',[[1,'an'],[0,'aus']]],['anon','Anonyme Abstimmung',[[0,'aus'],[1,'an']]]];
 function lobbyHud(){const s=SN,host=amHost(),n=s.pl.length,need=Math.max(3,s.set.imp*2+1);
  const sig=JSON.stringify([n,need,host,code,s.ph]);if(sig===lobbySig)return;lobbySig=sig;
@@ -119,7 +123,7 @@ function leave(){NET.close();location.href=location.pathname+(NET.mode==='local'
 function onMsg(m){if(!m)return;switch(m.t){
 case'welcome':ME.id=m.id;NET.gotWelcome=true;break;
 case'deny':NET.close();showMenu(m.why);break;
-case'me':ME.role=m.role;ME.role2=m.role2;ME.team=m.team;ME.tasks=m.tasks;ME.done=m.done;ME.kcdUntil=Date.now()+m.kcd;ME.scdUntil=Date.now()+m.scd;ME.dcdUntil=Date.now()+m.dcd;ME.bells=m.bells;ME.kcdUsed=m.kcdUsed;ME.vent=m.vent;ME.prot=m.prot;ME.shield=!!m.shield;ventBar();hudTasks();break;
+case'me':ME.role=m.role;ME.role2=m.role2;ME.team=m.team;ME.tasks=m.tasks;ME.done=m.done;ME.kcdUntil=Date.now()+m.kcd;ME.scdUntil=Date.now()+m.scd;ME.dcdUntil=Date.now()+m.dcd;ME.bells=m.bells;ME.kcdUsed=m.kcdUsed;ME.vent=m.vent;ME.prot=m.prot;ME.shield=!!m.shield;ME.pcdUntil=Date.now()+(m.pcd||0);ME.exam=m.exam;ventBar();hudTasks();break;
 case'tp':my.x=m.x;my.y=m.y;cam.x=m.x;cam.y=m.y-30;break;
 case's':onSnap(m);break;
 case'ev':onEv(m);break}}
@@ -141,13 +145,14 @@ case'toast':toast(e.x);break;
 case'count':sfx.start();break;
 case'kill':if(e.x!=null){my.x=e.x;my.y=e.y}sfx.kill();shake(22);for(let i=0;i<28;i++)fx.push({k:'spark',x:my.x,y:my.y-30,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,r:5,l:.8,c:pick(['#ff4b3e','#ffd23f','#fff'])});
  {const f=document.createElement('div');f.className='flash';document.body.append(f);setTimeout(()=>f.remove(),700)}buzz(80);break;
-case'killed':closeModal();closeCams();killAnim(e.by,e.bh);break;
+case'killed':closeModal();closeCams();killAnim(e.by,e.bh);if(e.exam)setTimeout(()=>toast('Durchgefallen – du bist raus! Als Geist kannst du weiter Aufgaben machen.',4000),2500);break;
 case'meeting':closeModal();closeCams();stopAlarm();mtShowAt=Date.now()+2600;if(e.r==='bell'&&e.n===(meP()||[])[1])G.bell=1;meetingIntro(e);break;
 case'sab':if(e.s==='light'){sfx.power();shake(8)}else sfx.sab();buzz([100,50,100]);
  if(ME.role!=='imp')toast(SABS[e.s].n+'! '+SABS[e.s].fix+' reparieren.',3500);if(e.s==='fire')A.loop('fire',sfx.alarm,1100);break;
 case'doors':sfx.slam();shake(6);if(ME.role!=='imp')toast('Türen zu: '+roomName(e.r)+'!',2500);break;
 case'vent':{const v=MAP.vents.find(q=>q.id===e.v);if(v&&Math.hypot(v.x-my.x,v.y-my.y)<500){sfx.vent();for(let i=0;i<16;i++)fx.push({k:'dust',x:v.x+(Math.random()-.5)*30,y:v.y,vx:(Math.random()-.5)*2,vy:-Math.random()*2,r:7,l:.7,c:'rgba(180,190,210,.5)'})}break}
 case'shielded':toast(e.x+' war beschützt! Abklingzeit läuft.',3000);sfx.shield();shake(10);break;
+case'exam':examUI();break;
 case'protected':toast('Der Lehrer hat dich gerade gerettet!',3500);sfx.shield();break;
 case'saved':toast('Dein Schutz hat '+e.x+' gerettet!',3500);sfx.shield();break;
 case'fixed':stopAlarm();sfx.fixed();toast(e.x+' hat '+SABS[e.s].n+' behoben!');if(e.by===ME.id&&e.s==='fire')G.fire=1;if(modal&&modal.fix===e.s)closeModal();break;
@@ -314,12 +319,13 @@ function hud(){if(!SN||SN.ph!=='play')return;const t=Date.now(),a=alive(),imp=ME
  bu.querySelector('span').textContent=near.fix?'Reparieren':near.task?'Aufgabe':near.sec?'Kameras':near.vent?'Schacht':near.bell?'Glocke':'Benutzen';bu.classList.toggle('ready',!bu.disabled);bu.classList.toggle('hide',!!ME.vent);
  $('bRep').disabled=!near.body;$('bRep').classList.toggle('hide',!a||!!ME.vent);$('bRep').classList.toggle('ready',!!near.body);
  const pb=$('bProt');pb.classList.toggle('hide',!(a&&ME.role2==='tea'&&ME.prot));pb.disabled=!near.prot;pb.classList.toggle('ready',!!near.prot);
+ const eb=$('bExam'),pcd=Math.ceil(((ME.pcdUntil||0)-Date.now())/1000);eb.classList.toggle('hide',!(imp&&a&&ME.role2==='prf')||!!ME.vent);eb.disabled=pcd>0;eb.classList.toggle('ready',pcd<=0);eb.querySelector('.cd').textContent=pcd>0?pcd:'';eb.querySelector('.cd').classList.toggle('hide',pcd<=0);
  const kb=$('bKill'),sb=$('bSab');kb.classList.toggle('hide',!(imp&&a)||!!ME.vent);sb.classList.toggle('hide',!(imp&&a&&SN.set.sab));
  kb.disabled=kcd>0?!!ME.kcdUsed:!near.killAny;kb.classList.toggle('canreset',kcd>0&&!ME.kcdUsed);kb.classList.toggle('ready',!!near.kill);kb.querySelector('.cd').textContent=kcd>0?kcd:'';kb.querySelector('.cd').classList.toggle('hide',kcd<=0);
  const dcd=Math.ceil((ME.dcdUntil-t)/1000),sabReady=!SN.sab&&scd<=0;sb.disabled=!sabReady&&dcd>0;sb.querySelector('.cd').textContent=!sabReady&&dcd>0?Math.min(scd>0?scd:dcd,dcd):'';sb.querySelector('.cd').classList.toggle('hide',sabReady||dcd<=0);
  const at=$('aliveTag');if(ME.role2==='elec'){const al=SN.pl.filter(p=>p[7]&&p[8]).length,tot=SN.pl.filter(p=>p[8]||!p[7]).length;at.classList.remove('hide');if(at.dataset.n!=al){if(at.dataset.n)at.classList.remove('blip'),void at.offsetWidth,at.classList.add('blip');at.dataset.n=al}at.innerHTML=`<i></i><b>${al}</b> von ${tot} leben`}else at.classList.add('hide');
  $('taskBar').firstElementChild.style.width=(wifi?0:SN.pr*100)+'%';$('prT').textContent=wifi?'??? %':Math.round(SN.pr*100)+' %';
- const room=roomAt(my.x,my.y),rt=$('roomTag'),rn=room?room.n:'';if(rt.textContent!==rn)rt.textContent=rn;rt.classList.toggle('empty',!rn);
+ const room=roomAt(my.x,my.y),rt=$('roomTag'),rn=room?room.n:'';if(rt.textContent!==rn)rt.textContent=rn;rt.classList.toggle('empty',!rn);rt.classList.toggle('low',ME.role2==='elec');
  const bn=$('sabBanner');if(SN.sab){bn.classList.remove('hide');const s=SN.sab;bn.textContent=s.k==='fire'?`FEUERALARM ${Math.ceil(s.left/1000)} s – Direktion!`:s.k==='light'?'STROMAUSFALL – beim Schulwart':'WLAN WEG – Serverraum'}else{bn.classList.add('hide');stopAlarm()}
  if(SN.sab&&SN.sab.k==='fire'&&SN.sab.left<10000)A.loop('fire',sfx.alarm,600);
  if(hudTasks.sig!==(wifi?'w':'')+ME.done.join()+ME.tasks.join()+ME.role)hudTasks()}
@@ -333,9 +339,23 @@ function ventBar(){const b=$('ventBar');if(!ME.vent||!SN||SN.ph!=='play'){b.clas
  b.classList.remove('hide');b.innerHTML=`<small>Im Schacht · ${esc(roomName(v.r))}</small><div>${v.to.map(id=>{const n=MAP.vents.find(q=>q.id===id);const a=Math.atan2(n.y-v.y,n.x-v.x)*180/Math.PI;return`<button data-v="${id}"><i style="transform:rotate(${a}deg)">➜</i>${esc(roomName(n.r))}</button>`}).join('')}<button class="big" id="vOut">Raus</button></div>`;
  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{sfx.vent();NET.up({t:'vent',a:'go',v:+x.dataset.v})});$('vOut').onclick=()=>{sfx.vent();NET.up({t:'vent',a:'out'})}}
 
-on('bUse',()=>{if(modal)return;if(near.fix)openFix(near.fix);else if(near.task)openTask(near.task);else if(near.sec)openCams();else if(near.vent){sfx.vent();NET.up({t:'vent',a:'in',v:near.vent.id})}else if(near.bell){miniQuiz('Notfall-Meeting','Erst richtig antworten, dann läutet die Glocke!',ok=>{if(ok)NET.up({t:'bell'});else toast('Falsch – versuch es nochmal!')})}});
+on('bUse',()=>{if(modal)return;if(near.fix)openFix(near.fix);else if(near.task)openTask(near.task);else if(near.sec){miniQuiz('Kameras','Erst richtig antworten, dann siehst du die Kameras!',ok=>{if(ok)openCams();else toast('Falsch – versuch es nochmal!')})}else if(near.vent){const v=near.vent.id;miniQuiz('Lüftungsschacht','Erst richtig antworten, dann kannst du rein!',ok=>{if(ok){sfx.vent();NET.up({t:'vent',a:'in',v})}else toast('Falsch – der Schacht klemmt!')})}else if(near.bell){miniQuiz('Notfall-Meeting','Erst richtig antworten, dann läutet die Glocke!',ok=>{if(ok)NET.up({t:'bell'});else toast('Falsch – versuch es nochmal!')})}});
 on('bRep',()=>{if(!near.body||modal)return;const b=near.body[0];miniQuiz('Leiche melden','Erst richtig antworten, dann wird gemeldet!',ok=>{if(ok){NET.up({t:'report',b});toast('Gemeldet!')}else toast('Falsch – versuch es nochmal!')})});
-on('bProt',()=>{if(near.prot){NET.up({t:'protect',v:near.prot});sfx.shield()}});
+on('bProt',()=>{if(!near.prot||modal)return;const v=near.prot;miniQuiz('Beschützen','Erst richtig antworten, dann ist die Person geschützt!',ok=>{if(ok){NET.up({t:'protect',v});sfx.shield()}else toast('Falsch – versuch es nochmal!')})});
+// Prüfer: erst selbst eine Frage, dann jemanden auf dem Board auswählen
+on('bExam',()=>{if(modal||ME.role2!=='prf')return;if((ME.pcdUntil||0)>Date.now()){toast('Noch '+Math.ceil((ME.pcdUntil-Date.now())/1000)+' s warten.');return}
+ miniQuiz('Prüfer','Erst selbst richtig antworten!',ok=>{if(!ok){toast('Falsch – versuch es gleich nochmal!');return}
+  const list=SN.pl.filter(p=>p[7]&&p[8]&&p[0]!==ME.id&&!ME.team.includes(p[0]));if(!list.length){toast('Niemand zum Prüfen da.');return}
+  openBox('Prüfer','Wen willst du prüfen?',`<p class="mut" style="margin:0">Die Person bekommt eine Stilmittel-Frage. Zweimal falsch = durchgefallen und raus.</p><div class="vgrid pickgrid">${list.map(p=>`<button data-id="${p[0]}">${blobSVG(COLORS[p[2]],'',40,p[9])}<b>${esc(p[1])}</b></button>`).join('')}</div>`);
+  $('mb').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{sfx.click();NET.up({t:'exam',v:b.dataset.id});closeModal()})})});
+// Ziel des Prüfers: 2 Versuche, je 20 Sekunden, kann nicht geschlossen werden
+function examUI(){closeModal();closeCams();sfx.slam&&sfx.slam();buzz(120);let tries=0;
+ const ask=()=>{openBox('Prüfung!',tries?'Letzte Chance!':'Jemand prüft dich!');$('mx').classList.add('hide');const box=$('mb');let left=20,done=false;
+  box.innerHTML=`<p class="mut" style="margin:0">${tries?'Die erste Antwort war falsch. Noch einmal falsch = durchgefallen!':'Beantworte die Frage richtig. Du hast 2 Versuche.'}</p><div class="tbar"><i id="tb" style="width:100%"></i></div><div id="mq"></div>`;
+  const fin=ok=>{if(done)return;done=true;clearInterval(modal&&modal.iv);if(ok){closeModal();NET.up({t:'examans',ok:1});toast('Bestanden! 🎉',2500);sfx.right()}else{tries++;NET.up({t:'examans',ok:0});if(tries<2)setTimeout(()=>{if(alive()&&SN.ph==='play')ask()},900);else{setTimeout(()=>closeModal(),900)}}};
+  renderMC($('mq'),mcQ(pick(['ex','def','wirkung','group'])),fin);$('mq').addEventListener('click',e=>{if(e.target.closest('[data-i]')&&modal)clearInterval(modal.iv)},true);
+  modal.iv=setInterval(()=>{left-=.1;const tb=$('tb');if(tb)tb.style.width=Math.max(0,left/20*100)+'%';if(left<=0&&!done){sfx.buzz();fin(false)}},100)};
+ ask()}
 on('bKill',()=>{if(modal)return;const t=Date.now();if(ME.kcdUntil>t){const s=Math.ceil((ME.kcdUntil-t)/1000);if(ME.kcdUsed){toast('Noch '+s+' s warten.');return}
   miniQuiz('Abklingzeit: noch '+s+' s','Richtig = Abklingzeit halbiert, falsch = 5 s länger',ok=>{NET.up({t:'kcdreset',ok:ok?1:0});toast(ok?'Abklingzeit halbiert!':'Falsch – 5 Sekunden extra.')});return}const v=near.killAny;if(!v){toast('Niemand in Reichweite.');return}
  if(SN.set.killq)miniQuiz('Ausschalten','Richtig antworten, dann wird ausgeschaltet!',ok=>{if(ok)NET.up({t:'kill',v});else{NET.up({t:'killfail'});toast('Falsch! Abklingzeit läuft.')}});else NET.up({t:'kill',v})});
@@ -344,7 +364,7 @@ on('bSab',()=>{if(modal)return;const t=Date.now(),scd=Math.ceil((ME.scdUntil-t)/
  const d=openBox('Sabotage','Was willst du sabotieren?',`<div class="opts">${Object.entries(SABS).map(([k,s])=>`<button data-k="${k}" ${sabOk?'':'disabled'}><b>${s.n}</b><br><span class="mut" style="font-size:14px">${s.t}</span></button>`).join('')}</div>
  ${sabOk?'':`<p class="mut" style="margin:6px 0 0">${SN.sab?'Es läuft schon eine Sabotage.':'Wieder bereit in '+scd+' s.'}</p>`}
  <h3 style="margin:14px 0 6px">Türen schließen (12 s)${dcd>0?` · bereit in ${dcd} s`:''}</h3><div class="chips">${rooms.map(r=>`<button data-r="${r.id}" ${dcd>0?'disabled':''}>${esc(r.n)}</button>`).join('')}</div>`);
- d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{NET.up({t:'doors',r:b.dataset.r});closeModal()});
+ d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r,rn=b.textContent;closeModal();miniQuiz('Türen: '+rn,'Erst die Frage, dann gehen die Türen zu!',ok=>{if(ok)NET.up({t:'doors',r});else toast('Falsch! Die Türen bleiben offen.')})});
  d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeModal();miniQuiz('Sabotage: '+SABS[k].n,'Erst die Frage, dann die Sabotage!',ok=>{if(ok)NET.up({t:'sab',k});else{NET.up({t:'sabfail'});toast('Falsch! Sabotage gescheitert.')}})})});
 on('bMap',showMap);
 
@@ -395,8 +415,8 @@ function openTask(s){openBox(roomName(s.r)+' · '+s.n,TASKNAMES[s.k]);TASKS[s.k]
 function openFix(k){const f=MAP.fix[k];openBox(f.n,SABS[k].n+' beheben');modal.fix=k;const box=$('mb');
  const next=()=>renderMC(box,mcQ('ex'),ok=>{if(ok){NET.up({t:'fix',k});sfx.fixed();box.innerHTML='<h2 style="text-align:center;color:var(--grn)">Behoben!</h2>';setTimeout(closeModal,700)}else next()});next()}
 function miniQuiz(head,sub,cb){openBox(head,sub);const box=$('mb');let left=10,done=false;
- const Q=mcQ(pick(['ex','def']));box.innerHTML='<div class="tbar"><i id="tb" style="width:100%"></i></div><div id="mq"></div>';
- renderMC($('mq'),Q,ok=>{if(done)return;done=true;closeModal();cb(ok)});
+ const Q=mcQ(pick(['ex','ex','def','wirkung','group']));box.innerHTML='<div class="tbar"><i id="tb" style="width:100%"></i></div><div id="mq"></div>';
+ renderMC($('mq'),Q,ok=>{if(done)return;done=true;closeModal();cb(ok)});$('mq').addEventListener('click',e=>{if(e.target.closest('[data-i]')&&modal)clearInterval(modal.iv)},true);
  modal.iv=setInterval(()=>{left-=.1;const tb=$('tb');if(tb)tb.style.width=Math.max(0,left/10*100)+'%';if(left<=0&&!done){done=true;sfx.buzz();closeModal();cb(false)}},100)}
 
 /* ---------- Meeting ---------- */

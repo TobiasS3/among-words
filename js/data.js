@@ -229,7 +229,7 @@ const ACH=[{id:"first",n:"Erste Schulstunde",d:"Spiel dein erstes Spiel"},{id:"w
 // XP bis zum nächsten Level
 const xpNeed=l=>100+25*(l-1);
 function levelOf(xp){let l=1;while(xp>=xpNeed(l)){xp-=xpNeed(l);l++}return{l,rest:xp,need:xpNeed(l)}}
-const ROLES2={det:{n:"Detektiv",d:"Du siehst die frischen Fußspuren aller Spieler.",c:"#46d5e6"},tea:{n:"Lehrer",d:"Einmal pro Runde kannst du jemanden 30 Sekunden lang beschützen.",c:"#7cdb6b"},
+const ROLES2={prf:{n:"Prüfer",d:"Du bist Impostor. Alle 60 Sekunden schickst du jemandem eine Prüfungsfrage – wer zweimal falsch antwortet, fällt durch und ist raus.",c:"#ff8a3d"},det:{n:"Detektiv",d:"Du siehst die frischen Fußspuren aller Spieler.",c:"#46d5e6"},tea:{n:"Lehrer",d:"Einmal pro Runde kannst du jemanden 30 Sekunden lang beschützen.",c:"#7cdb6b"},
 eng:{n:"Ingenieur",d:"Du kannst wie der Impostor durch die Lüftungsschächte kriechen.",c:"#ff8a3d"},elec:{n:"Elektrotechniker",d:"Du siehst immer, wie viele Spieler noch leben.",c:"#ffd23f"}};
 
 // Stilmittel, die in Beispielen oft gemeinsam vorkommen – nie als „falsche“ Antwort nebeneinander anbieten
